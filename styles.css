@@ -319,6 +319,11 @@ h2 {
   user-select: none;
 }
 
+.iris-hit-area {
+  fill: transparent;
+  pointer-events: all;
+}
+
 .iris-housing {
   fill: #1a252b;
   stroke: #586d76;
