@@ -246,7 +246,9 @@ function updateLightCountdown() {
     lightCountdownTrack.setAttribute("aria-valuenow", String(remainingSeconds));
     lightCountdownTrack.setAttribute("aria-valuemax", String(jungleLightDuration));
   }
-  lightCountdown.classList.toggle("low-light", jungleLightStarted && remainingSeconds <= 20);
+  const lowLight = (jungleLightStarted || (gameOutcome === "lost" && jungleLightExpired))
+    && remainingSeconds <= 20;
+  lightCountdown.classList.toggle("low-light", lowLight);
   boardWrap.style.setProperty("--light-fade", String(((1 - remainingRatio) * 0.68).toFixed(3)));
 
   const message = gameOutcome === "won"
