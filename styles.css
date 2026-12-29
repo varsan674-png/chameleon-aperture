@@ -259,6 +259,124 @@ h2 {
   stroke: #efffc8;
 }
 
+.predator-eyes {
+  opacity: 0.2;
+  transition: opacity 220ms ease;
+}
+
+.predator-zone {
+  fill: rgba(255, 194, 102, 0);
+  stroke: #f0c36b;
+  stroke-dasharray: 3 5;
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: fill 220ms ease, opacity 220ms ease, stroke 220ms ease;
+}
+
+.predator-camouflage {
+  fill: #18372f;
+  opacity: 0.9;
+}
+
+.predator-sclera {
+  fill: #214238;
+  stroke: #315d49;
+  stroke-width: 0.8;
+  transition: fill 220ms ease, stroke 220ms ease;
+}
+
+.predator-pupil {
+  fill: #07120f;
+}
+
+.predator-glint {
+  fill: #9dc7a4;
+  opacity: 0.45;
+}
+
+.predator-lid {
+  fill: #18372f;
+  opacity: 0.95;
+}
+
+.predator-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: predator-blink 6s ease-in-out infinite;
+}
+
+#predator-eyes .predator-eye + .predator-eye {
+  animation-delay: 0.12s;
+}
+
+.predator-eyes.watch,
+.predator-eyes.alert {
+  opacity: 1;
+}
+
+.predator-eyes.watch .predator-zone {
+  fill: rgba(255, 194, 102, 0.035);
+  opacity: 0.55;
+}
+
+.predator-eyes.watch .predator-sclera {
+  fill: #e5b867;
+  stroke: #ffe0a0;
+}
+
+.predator-eyes.watch .predator-glint {
+  opacity: 0.9;
+}
+
+.predator-eyes.alert .predator-zone {
+  fill: rgba(255, 99, 115, 0.08);
+  stroke: #ff788b;
+  opacity: 0.9;
+}
+
+.predator-eyes.alert .predator-sclera {
+  fill: #ff9a79;
+  stroke: #ffe0c3;
+}
+
+.predator-eyes.alert .predator-pupil {
+  fill: #5d111c;
+}
+
+.predator-eyes.alert .predator-glint {
+  fill: #fff2ce;
+  opacity: 1;
+}
+
+.predator-status {
+  min-height: 18px;
+  margin: -10px 0 15px;
+  color: #899f94;
+  font-size: 0.7rem;
+}
+
+.predator-status.watch {
+  color: #e5c783;
+}
+
+.predator-status.alert {
+  color: #ff9b92;
+  font-weight: 700;
+}
+
+@keyframes predator-blink {
+  0%,
+  47%,
+  53%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(0.15);
+  }
+}
+
 .board-effects {
   position: absolute;
   z-index: 1;

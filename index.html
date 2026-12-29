@@ -82,6 +82,21 @@
               <path class="silhouette-detail" d="M0 1V17M-19-9L-8-2M19-9L8-2"></path>
             </g>
             <text class="board-caption" x="170" y="55">FOCUS MOTH · 80%</text>
+            <g class="predator-eyes dormant" id="predator-eyes" transform="translate(410 145)" aria-hidden="true">
+              <circle class="predator-zone" cx="0" cy="0" r="74"></circle>
+              <ellipse class="predator-camouflage" cx="0" cy="0" rx="27" ry="14"></ellipse>
+              <g class="predator-eye" transform="translate(-10 0)">
+                <ellipse class="predator-sclera" cx="0" cy="0" rx="6.5" ry="3.5"></ellipse>
+                <circle class="predator-pupil" cx="0" cy="0" r="1.7"></circle>
+                <circle class="predator-glint" cx="0.7" cy="-0.8" r="0.55"></circle>
+              </g>
+              <g class="predator-eye" transform="translate(10 0)">
+                <ellipse class="predator-sclera" cx="0" cy="0" rx="6.5" ry="3.5"></ellipse>
+                <circle class="predator-pupil" cx="0" cy="0" r="1.7"></circle>
+                <circle class="predator-glint" cx="0.7" cy="-0.8" r="0.55"></circle>
+              </g>
+              <path class="predator-lid" d="M-18 1Q0-13 18 1Q0-5-18 1Z"></path>
+            </g>
             <g class="silhouette-target lesson-hidden" id="silhouette-frog" transform="translate(375 286)" aria-hidden="true">
               <path d="M-24 7C-22-4-15-11-6-10L-10-18L-2-19L2-10C11-11 20-4 24 7L18 12L8 8L4 17L0 10L-5 18L-9 8L-19 12Z"></path>
               <circle cx="-10" cy="-15" r="4"></circle>
@@ -128,6 +143,7 @@
           </svg>
           <canvas class="board-effects" id="board-effects" aria-hidden="true"></canvas>
         </div>
+        <p class="predator-status" id="predator-status" role="status" aria-live="polite">Canopy quiet. Predator eyes are camouflaged.</p>
         <p class="network-status" id="network-status" role="status" aria-live="polite" hidden>Checking rail connections…</p>
         <p class="conflict-status" id="conflict-status" role="status" aria-live="polite" hidden>Checking pigment charge conflicts…</p>
 
