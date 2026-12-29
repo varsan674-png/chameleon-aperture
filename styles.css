@@ -1017,6 +1017,8 @@ h2 {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #66e1d1, #f0f4d4);
+  transform: scaleX(1);
+  transform-origin: left center;
   transition: background 250ms ease;
 }
 

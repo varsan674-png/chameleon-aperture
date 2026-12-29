@@ -31,7 +31,10 @@ const predatorDetectionRadius = 74;
 const predatorAlertRadius = 36;
 const boardWidth = 760;
 const boardHeight = 340;
-const initialJunctionPosition = { x: 290, y: 170 };
+const initialJunctionPositions = {
+  1: { x: 290, y: 170 },
+  2: { x: 160, y: 90 },
+};
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let selectedAperture = "white";
@@ -42,11 +45,12 @@ let levelTwoUnlocked = false;
 let targets = { upper: levelTwoTargets.upper };
 let silhouetteTargets = { moth: { name: "Moth", focus: 80 } };
 let selectedSilhouette = "moth";
-let junctionPosition = { ...initialJunctionPosition };
+let junctionPosition = { ...initialJunctionPositions[1] };
 let litTargets = new Set();
 let capturedSilhouettes = new Set();
 let activeBeam = null;
 let previousFrameTime = 0;
+let animationFrameId = null;
 let pigments = { upper: "red", lower: "green" };
 const nodeCharges = { upper: true, lower: true };
 let adjustingFocusWithPointer = false;
@@ -248,7 +252,7 @@ function loadLevel(level) {
 function updateLightCountdown() {
   const remainingSeconds = Math.max(0, Math.ceil(jungleLightRemaining));
   const remainingRatio = jungleLightRemaining / jungleLightDuration;
-  lightCountdownFill.style.width = `${remainingRatio * 100}%`;
+  lightCountdownFill.style.transform = `scaleX(${remainingRatio})`;
   if (lightCountdownValue.dataset.seconds !== String(remainingSeconds)) {
     lightCountdownValue.dataset.seconds = String(remainingSeconds);
     lightCountdownValue.textContent = `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, "0")}`;
@@ -811,8 +815,13 @@ function updateBrightness(beam) {
     0,
     Math.round(100 - completedRails * getRailLoss(beam.focus) - beam.conflictPenalty),
   );
-  brightnessValue.textContent = `${brightness}%`;
-  meterFill.style.width = `${brightness}%`;
+  const displayValue = `${brightness}%`;
+  if (brightnessValue.textContent !== displayValue) {
+    brightnessValue.textContent = displayValue;
+  }
+  if (meterFill.style.width !== displayValue) {
+    meterFill.style.width = displayValue;
+  }
 }
 
 function finishBeam(beam) {
@@ -900,7 +909,7 @@ function launchBeam() {
     filterProcessed: false,
     conflictPenalty,
     focus: selectedFocus,
-    points: getRoutePoints(selectedRoute),
+    ...getBeamPath(selectedRoute),
     elapsed: 0,
     duration: reducedMotion ? 0.15 : beamDuration,
   };
@@ -913,6 +922,7 @@ function launchBeam() {
 function resetLevel() {
   activeBeam = null;
   gameOutcome = "playing";
+  previousFrameTime = 0;
   jungleLightRemaining = jungleLightDuration;
   jungleLightStarted = false;
   jungleLightExpired = false;
@@ -921,7 +931,7 @@ function resetLevel() {
   selectedRoute = "upper";
   selectedFocus = 50;
   selectedSilhouette = "moth";
-  junctionPosition = { ...initialJunctionPosition };
+  junctionPosition = { ...initialJunctionPositions[currentLevel] };
   pigments = { upper: "red", lower: "green" };
   litTargets = new Set();
   capturedSilhouettes = new Set();
@@ -957,6 +967,7 @@ function resetLevel() {
   setStatus(currentLevel === 1
     ? "Welcome to the jungle. Follow the guide above; there is no timer in this lesson."
     : "The canopy circuit is ready. Route both colors and capture the silhouettes before the light fades.");
+  scheduleGameLoop();
 }
 
 function resizeEffectsCanvas() {
@@ -976,53 +987,62 @@ function updateAmbientParticles(deltaSeconds) {
   if (reducedMotion) {
     return;
   }
-  ambientParticles.forEach((particle) => {
+  for (const particle of ambientParticles) {
     particle.x += particle.speed * deltaSeconds;
     particle.y += Math.sin(particle.phase + particle.x * 0.018) * deltaSeconds * 2;
     if (particle.x > boardWidth + 8) {
       particle.x = -8;
       particle.y = 16 + Math.random() * (boardHeight - 32);
     }
-  });
+  }
 }
 
 function drawAmbientParticles(timeSeconds) {
-  ambientParticles.forEach((particle) => {
+  for (const particle of ambientParticles) {
     const shimmer = reducedMotion ? 0.35 : 0.18 + (Math.sin(timeSeconds * 1.5 + particle.phase) + 1) * 0.11;
     effectsContext.beginPath();
     effectsContext.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
     effectsContext.fillStyle = `rgba(183, 241, 231, ${shimmer})`;
     effectsContext.fill();
-  });
+  }
+}
+
+function drawAmbientGlowAt(x, y, radius, pulse) {
+  const glow = effectsContext.createRadialGradient(x, y, 2, x, y, radius);
+  glow.addColorStop(0, `rgba(102, 225, 209, ${pulse})`);
+  glow.addColorStop(1, "rgba(102, 225, 209, 0)");
+  effectsContext.fillStyle = glow;
+  effectsContext.beginPath();
+  effectsContext.arc(x, y, radius, 0, Math.PI * 2);
+  effectsContext.fill();
 }
 
 function drawAmbientGlow(timeSeconds) {
   const pulse = reducedMotion ? 0.3 : 0.24 + (Math.sin(timeSeconds * 1.2) + 1) * 0.08;
-  [
-    { x: 80, y: 170, radius: 42 },
-    { x: junctionPosition.x, y: junctionPosition.y, radius: 36 },
-  ].forEach((light) => {
-    const glow = effectsContext.createRadialGradient(light.x, light.y, 2, light.x, light.y, light.radius);
-    glow.addColorStop(0, `rgba(102, 225, 209, ${pulse})`);
-    glow.addColorStop(1, "rgba(102, 225, 209, 0)");
-    effectsContext.fillStyle = glow;
-    effectsContext.beginPath();
-    effectsContext.arc(light.x, light.y, light.radius, 0, Math.PI * 2);
-    effectsContext.fill();
-  });
+  drawAmbientGlowAt(80, 170, 42, pulse);
+  drawAmbientGlowAt(junctionPosition.x, junctionPosition.y, 36, pulse);
+}
+
+function getBeamPath(route) {
+  const points = getRoutePoints(route);
+  const segmentLengths = [];
+  let totalLength = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const previous = points[index - 1];
+    const point = points[index];
+    const length = Math.hypot(point.x - previous.x, point.y - previous.y);
+    segmentLengths.push(length);
+    totalLength += length;
+  }
+  return { points, segmentLengths, totalLength };
 }
 
 function getBeamPosition(beam) {
-  const lengths = beam.points.slice(1).map((point, index) => {
-    const previous = beam.points[index];
-    return Math.hypot(point.x - previous.x, point.y - previous.y);
-  });
-  const totalLength = lengths.reduce((total, length) => total + length, 0);
-  let remainingDistance = totalLength * Math.min(1, beam.elapsed / beam.duration);
+  let remainingDistance = beam.totalLength * Math.min(1, beam.elapsed / beam.duration);
 
-  for (let index = 0; index < lengths.length; index += 1) {
-    const length = lengths[index];
-    if (remainingDistance <= length || index === lengths.length - 1) {
+  for (let index = 0; index < beam.segmentLengths.length; index += 1) {
+    const length = beam.segmentLengths[index];
+    if (remainingDistance <= length || index === beam.segmentLengths.length - 1) {
       const start = beam.points[index];
       const end = beam.points[index + 1];
       const segmentProgress = Math.min(1, remainingDistance / length);
@@ -1036,8 +1056,7 @@ function getBeamPosition(beam) {
   return beam.points[beam.points.length - 1];
 }
 
-function drawBeamSprite(beam) {
-  const position = getBeamPosition(beam);
+function drawBeamSprite(beam, position) {
   const fade = 1 - (beam.elapsed / beam.duration) * 0.35;
   const radius = 23 - beam.focus * 0.11;
   const glow = effectsContext.createRadialGradient(position.x, position.y, 1, position.x, position.y, radius);
@@ -1128,6 +1147,10 @@ function updatePredatorState(beamPosition, deltaSeconds = 0) {
 }
 
 function gameLoop(timestamp) {
+  animationFrameId = null;
+  if (gameOutcome !== "playing") {
+    return;
+  }
   const deltaSeconds = previousFrameTime ? Math.min((timestamp - previousFrameTime) / 1000, 0.05) : 0;
   previousFrameTime = timestamp;
 
@@ -1148,6 +1171,7 @@ function gameLoop(timestamp) {
     }
   }
 
+  let beamPosition = null;
   if (activeBeam) {
     activeBeam.elapsed = Math.min(activeBeam.duration, activeBeam.elapsed + deltaSeconds);
     const progress = activeBeam.elapsed / activeBeam.duration;
@@ -1158,14 +1182,21 @@ function gameLoop(timestamp) {
       }
     }
     updateBrightness(activeBeam);
-    drawBeamSprite(activeBeam);
+    beamPosition = getBeamPosition(activeBeam);
+    drawBeamSprite(activeBeam, beamPosition);
     if (activeBeam.elapsed >= activeBeam.duration) {
       finishBeam(activeBeam);
     }
   }
 
-  updatePredatorState(activeBeam ? getBeamPosition(activeBeam) : null, deltaSeconds);
-  requestAnimationFrame(gameLoop);
+  updatePredatorState(beamPosition, deltaSeconds);
+  scheduleGameLoop();
+}
+
+function scheduleGameLoop() {
+  if (animationFrameId === null && gameOutcome === "playing") {
+    animationFrameId = requestAnimationFrame(gameLoop);
+  }
 }
 
 apertureControls.addEventListener("click", (event) => {
@@ -1333,4 +1364,4 @@ updateJunctionPosition();
 updateSilhouetteState();
 updatePredatorState(null);
 resizeEffectsCanvas();
-requestAnimationFrame(gameLoop);
+scheduleGameLoop();
