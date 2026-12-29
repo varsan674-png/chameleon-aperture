@@ -80,6 +80,7 @@
             <line class="rail route-rail route-upper" id="rail-upper-target" x1="500" y1="85" x2="680" y2="85"></line>
             <line class="rail route-rail route-lower" id="rail-junction-lower" x1="290" y1="170" x2="500" y2="255"></line>
             <line class="rail route-rail route-lower" id="rail-lower-target" x1="500" y1="255" x2="680" y2="255"></line>
+            <line class="rail conflict-rail" id="rail-pigment-bridge" x1="500" y1="85" x2="500" y2="255"></line>
 
             <circle class="node source-node" id="source-node" cx="80" cy="170" r="24"></circle>
             <text class="node-label" x="80" y="174">S</text>
@@ -110,6 +111,7 @@
           <canvas class="board-effects" id="board-effects" aria-hidden="true"></canvas>
         </div>
         <p class="network-status" id="network-status" role="status" aria-live="polite">Checking rail connections…</p>
+        <p class="conflict-status" id="conflict-status" role="status" aria-live="polite">Checking pigment charge conflicts…</p>
 
         <div class="control-grid">
           <fieldset class="control-group">
@@ -211,7 +213,7 @@
       </section>
 
       <footer class="rules">
-        <p><strong>How it works</strong> The aperture selects the beam color. A charged pigment node absorbs its selected color once, then discharges; a depleted node passes light unchanged until recharged. Targets need an exact color match; focus lowers rail fade from 18% to 14% per rail.</p>
+        <p><strong>How it works</strong> The aperture selects the beam color. A charged pigment node absorbs its selected color once, then discharges; a depleted node passes light unchanged until recharged. Same-color charged nodes on one rail cause an 18% brightness penalty on launch. Targets need an exact color match; focus lowers rail fade from 18% to 14% per rail.</p>
         <p class="rule-note">The light persists between launches, but each launch starts at full brightness.</p>
       </footer>
     </main>
