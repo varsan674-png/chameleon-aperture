@@ -219,6 +219,10 @@ h2 {
   transition: stroke 180ms ease, filter 180ms ease;
 }
 
+.rail.node-contact {
+  stroke: #405953;
+}
+
 .rail.lit {
   stroke: var(--beam-color, #f4f7f8);
   filter: drop-shadow(0 0 7px var(--beam-color, #f4f7f8));
