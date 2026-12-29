@@ -21,6 +21,7 @@ const railCost = 18;
 const railCount = 3;
 const minimumBrightness = 35;
 const beamDuration = 1.5;
+const jungleLightDuration = 90;
 const boardWidth = 760;
 const boardHeight = 340;
 const initialJunctionPosition = { x: 290, y: 170 };
@@ -38,6 +39,10 @@ let previousFrameTime = 0;
 let pigments = { upper: "red", lower: "green" };
 const nodeCharges = { upper: true, lower: true };
 let adjustingFocusWithPointer = false;
+let jungleLightRemaining = jungleLightDuration;
+let jungleLightStarted = false;
+let jungleLightExpired = false;
+let levelComplete = false;
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
@@ -49,6 +54,12 @@ const resetButton = document.querySelector("#reset-button");
 const statusMessage = document.querySelector("#status-message");
 const brightnessValue = document.querySelector("#brightness-value");
 const meterFill = document.querySelector("#meter-fill");
+const lightCountdown = document.querySelector(".light-countdown");
+const lightCountdownValue = document.querySelector("#light-countdown-value");
+const lightCountdownStatus = document.querySelector("#light-countdown-status");
+const lightCountdownTrack = document.querySelector("#light-countdown-track");
+const lightCountdownFill = document.querySelector("#light-countdown-fill");
+const boardWrap = document.querySelector(".board-wrap");
 const targetCount = document.querySelector("#target-count");
 const silhouetteCount = document.querySelector("#silhouette-count");
 const silhouetteFocusStatus = document.querySelector("#silhouette-focus-status");
@@ -101,6 +112,49 @@ function setStatus(message, type = "") {
   statusMessage.classList.toggle("error", type === "error");
 }
 
+function updateLightCountdown() {
+  const remainingSeconds = Math.max(0, Math.ceil(jungleLightRemaining));
+  const remainingRatio = jungleLightRemaining / jungleLightDuration;
+  lightCountdownFill.style.width = `${remainingRatio * 100}%`;
+  if (lightCountdownValue.dataset.seconds !== String(remainingSeconds)) {
+    lightCountdownValue.dataset.seconds = String(remainingSeconds);
+    lightCountdownValue.textContent = `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, "0")}`;
+    lightCountdownTrack.setAttribute("aria-valuenow", String(remainingSeconds));
+  }
+  lightCountdown.classList.toggle("low-light", jungleLightStarted && remainingSeconds <= 20);
+  boardWrap.style.setProperty("--light-fade", String(((1 - remainingRatio) * 0.68).toFixed(3)));
+
+  if (levelComplete) {
+    lightCountdownStatus.textContent = "Level complete · jungle light secured.";
+  } else if (jungleLightExpired) {
+    lightCountdownStatus.textContent = "The jungle has gone dark.";
+  } else if (jungleLightStarted) {
+    lightCountdownStatus.textContent = "Capture all silhouettes before the light fades.";
+  } else {
+    lightCountdownStatus.textContent = "Countdown starts with your first move.";
+  }
+}
+
+function startLightCountdown() {
+  if (jungleLightStarted || jungleLightExpired || levelComplete) {
+    return;
+  }
+  jungleLightStarted = true;
+  updateLightCountdown();
+}
+
+function expireJungleLight() {
+  jungleLightExpired = true;
+  jungleLightRemaining = 0;
+  activeBeam = null;
+  clearBeam();
+  setControlsDisabled(true);
+  launchButton.disabled = true;
+  captureButton.disabled = true;
+  updateLightCountdown();
+  setStatus("The jungle light faded before the level was complete. Reset to try again.", "error");
+}
+
 function updateTargets() {
   document.querySelector(".target-blue").classList.toggle("lit", litTargets.has("upper"));
   document.querySelector(".target-red").classList.toggle("lit", litTargets.has("lower"));
@@ -151,8 +205,11 @@ function updateLevelCompletion() {
   captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette);
 
   if (allTargetsLit && allSilhouettesCaptured) {
+    levelComplete = true;
+    jungleLightStarted = false;
     launchButton.disabled = true;
     captureButton.disabled = true;
+    updateLightCountdown();
     setStatus("Both light targets and all jungle silhouettes captured. Level complete!", "success");
   }
 }
@@ -199,9 +256,10 @@ function updateSilhouetteState() {
 }
 
 function captureSilhouette() {
-  if (activeBeam || capturedSilhouettes.has(selectedSilhouette)) {
+  if (activeBeam || jungleLightExpired || capturedSilhouettes.has(selectedSilhouette)) {
     return;
   }
+  startLightCountdown();
 
   const target = silhouetteTargets[selectedSilhouette];
   const difference = Math.abs(selectedFocus - target.focus);
@@ -218,6 +276,7 @@ function captureSilhouette() {
 }
 
 function adjustFocusFromPointer(event) {
+  startLightCountdown();
   const bounds = irisDisplay.getBoundingClientRect();
   const verticalPosition = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
   setFocus(Math.round((1 - verticalPosition) * 100));
@@ -479,9 +538,10 @@ function finishBeam(beam) {
 }
 
 function launchBeam() {
-  if (litTargets.size === 2 || activeBeam) {
+  if (litTargets.size === 2 || activeBeam || jungleLightExpired) {
     return;
   }
+  startLightCountdown();
 
   clearBeam();
 
@@ -523,6 +583,10 @@ function launchBeam() {
 
 function resetLevel() {
   activeBeam = null;
+  jungleLightRemaining = jungleLightDuration;
+  jungleLightStarted = false;
+  jungleLightExpired = false;
+  levelComplete = false;
   selectedAperture = "white";
   selectedRoute = "upper";
   selectedFocus = 50;
@@ -548,6 +612,7 @@ function resetLevel() {
   });
   updateSilhouetteState();
   updateTargets();
+  updateLightCountdown();
   setStatus("White light contains all three colors. Pick a pure color and focus a jungle silhouette to capture it.");
 }
 
@@ -658,6 +723,14 @@ function gameLoop(timestamp) {
   effectsContext.clearRect(0, 0, boardWidth, boardHeight);
   drawAmbientGlow(timestamp / 1000);
   drawAmbientParticles(timestamp / 1000);
+
+  if (jungleLightStarted && !jungleLightExpired && !levelComplete) {
+    jungleLightRemaining = Math.max(0, jungleLightRemaining - deltaSeconds);
+    updateLightCountdown();
+    if (jungleLightRemaining <= 0) {
+      expireJungleLight();
+    }
+  }
 
   if (activeBeam) {
     activeBeam.elapsed = Math.min(activeBeam.duration, activeBeam.elapsed + deltaSeconds);
