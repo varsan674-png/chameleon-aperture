@@ -441,6 +441,22 @@ h2 {
   stroke: #efffc8;
 }
 
+.silhouette-target.capture-burst {
+  animation: capture-burst 650ms ease-out;
+}
+
+@keyframes capture-burst {
+  0% {
+    filter: drop-shadow(0 0 0 rgba(239, 255, 200, 0));
+  }
+  45% {
+    filter: drop-shadow(0 0 20px rgba(239, 255, 200, 1));
+  }
+  100% {
+    filter: drop-shadow(0 0 10px rgba(135, 238, 174, 0.85));
+  }
+}
+
 .predator-eyes {
   opacity: 0.2;
   transition: opacity 220ms ease;
@@ -499,6 +515,7 @@ h2 {
 .predator-eyes.watch .predator-zone {
   fill: rgba(255, 194, 102, 0.035);
   opacity: 0.55;
+  animation: predator-watch-pulse 1.4s ease-in-out infinite;
 }
 
 .predator-eyes.watch .predator-sclera {
@@ -514,6 +531,7 @@ h2 {
   fill: rgba(255, 99, 115, 0.08);
   stroke: #ff788b;
   opacity: 0.9;
+  animation: predator-alert-pulse 450ms ease-in-out 3;
 }
 
 .predator-eyes.alert .predator-sclera {
@@ -535,6 +553,18 @@ h2 {
   margin: -10px 0 15px;
   color: #899f94;
   font-size: 0.7rem;
+}
+
+@keyframes predator-watch-pulse {
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes predator-alert-pulse {
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .predator-status.watch {
@@ -745,16 +775,36 @@ h2 {
   stroke-width: 1.2;
 }
 
+.iris-blades {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iris-turn 24s linear infinite;
+}
+
 .iris-opening {
   fill: #0b1417;
-  stroke: #66e1d1;
+  stroke: currentColor;
   stroke-width: 1.5;
+  filter: drop-shadow(0 0 5px currentColor);
+  animation: iris-glow 2.6s ease-in-out infinite;
   transition: r 180ms ease;
 }
 
 .iris-core {
   filter: drop-shadow(0 0 5px currentColor);
   transition: fill 150ms ease;
+}
+
+@keyframes iris-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes iris-glow {
+  50% {
+    filter: drop-shadow(0 0 11px currentColor);
+  }
 }
 
 .focus-control {
@@ -1155,6 +1205,9 @@ h2 {
 .charge-indicator.charged {
   fill: var(--charge-color, #66e1d1);
   filter: drop-shadow(0 0 6px var(--charge-color, #66e1d1));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: charge-pulse 1.8s ease-in-out infinite;
 }
 
 .charge-indicator.conflicted {
@@ -1164,6 +1217,20 @@ h2 {
 
 .pigment-node.node-charged {
   filter: drop-shadow(0 0 7px var(--charge-color, #66e1d1));
+  animation: pigment-glow 2.2s ease-in-out infinite;
+}
+
+@keyframes charge-pulse {
+  50% {
+    transform: scale(1.22);
+    filter: drop-shadow(0 0 10px var(--charge-color, #66e1d1));
+  }
+}
+
+@keyframes pigment-glow {
+  50% {
+    filter: drop-shadow(0 0 12px var(--charge-color, #66e1d1));
+  }
 }
 
 .pigment-node.node-depleted {

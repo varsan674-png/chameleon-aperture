@@ -57,6 +57,9 @@ let gameOutcome = "playing";
 let jungleLightLastTimestamp = null;
 let predatorState = "dormant";
 let predatorAlertHoldRemaining = 0;
+let audioContext = null;
+let soundEnabled = true;
+let audioUnavailable = false;
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
@@ -66,6 +69,7 @@ const silhouetteControls = document.querySelector("#silhouette-controls");
 const silhouetteOptions = document.querySelector(".silhouette-options");
 const launchButton = document.querySelector("#launch-button");
 const captureButton = document.querySelector("#capture-button");
+const soundToggle = document.querySelector("#sound-toggle");
 const nextLevelButton = document.querySelector("#next-level-button");
 const resetButton = document.querySelector("#reset-button");
 const resultRestartButton = document.querySelector("#result-restart-button");
@@ -211,7 +215,7 @@ function loadLevel(level) {
     ? "Set the iris to 80% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1."
     : "Move the junction to route beams around the predator's alert zone. Send pure blue through the upper red filter and pure red through the lower green filter, then capture all three silhouettes at their matching focus settings. Maximum predator alert ends the run.";
   levelNote.textContent = level === 1
-    ? "Hidden eyes watch for beams inside their detection zone; alerts are visual only. Take your time—there is no countdown."
+    ? "Hidden eyes watch for beams inside their detection zone; alerts have no penalty in this lesson. Take your time—there is no countdown."
     : "You have 45 seconds. A predator ALERT or faded light ends the run; matching charged nodes sharing a rail cost beam brightness.";
 
   routeControlGroup.hidden = level === 1;
@@ -370,7 +374,9 @@ function setFocus(value) {
   focusSlider.value = String(selectedFocus);
   focusValue.textContent = `${selectedFocus}%`;
   irisOpening.setAttribute("r", String(27 - selectedFocus * 0.14));
+  irisOpening.style.color = colors[selectedAperture].beam;
   irisCore.setAttribute("fill", colors[selectedAperture].beam);
+  irisCore.style.color = colors[selectedAperture].beam;
   focusPresets.querySelectorAll("button[data-focus-preset]").forEach((button) => {
     const selected = Number(button.dataset.focusPreset) === selectedFocus;
     button.classList.toggle("selected", selected);
@@ -469,6 +475,84 @@ function updateSilhouetteState() {
   updateLevelCompletion();
 }
 
+function updateSoundToggle() {
+  soundToggle.textContent = audioUnavailable ? "Sound unavailable" : soundEnabled ? "Sound on" : "Sound off";
+  soundToggle.setAttribute("aria-label", audioUnavailable
+    ? "Audio effects unavailable"
+    : soundEnabled ? "Mute audio cues" : "Enable audio cues");
+  soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+  soundToggle.disabled = audioUnavailable;
+}
+
+function disableAudio(message) {
+  audioUnavailable = true;
+  soundEnabled = false;
+  updateSoundToggle();
+  setStatus(message, "error");
+}
+
+function getAudioContext() {
+  if (!soundEnabled || audioUnavailable) {
+    return null;
+  }
+
+  if (!audioContext) {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+      disableAudio("Audio effects are unavailable in this browser.");
+      return null;
+    }
+    try {
+      audioContext = new AudioContextConstructor();
+    } catch {
+      disableAudio("Audio effects could not be initialized.");
+      return null;
+    }
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch(() => {
+      disableAudio("Audio cues could not start; continue playing without sound.");
+    });
+  }
+  return audioContext;
+}
+
+function playTone(frequency, delay, duration, waveform, volume) {
+  const context = getAudioContext();
+  if (!context) {
+    return;
+  }
+
+  const startTime = context.currentTime + delay;
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  oscillator.type = waveform;
+  oscillator.frequency.setValueAtTime(frequency, startTime);
+  envelope.gain.setValueAtTime(0.0001, startTime);
+  envelope.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+  oscillator.connect(envelope);
+  envelope.connect(context.destination);
+  oscillator.start(startTime);
+  oscillator.stop(startTime + duration + 0.02);
+}
+
+function playAudioCue(cue) {
+  if (!soundEnabled) {
+    return;
+  }
+  if (cue === "capture") {
+    playTone(660, 0, 0.12, "sine", 0.035);
+    playTone(880, 0.11, 0.2, "sine", 0.04);
+  } else if (cue === "predator-watch") {
+    playTone(440, 0, 0.18, "sine", 0.035);
+  } else if (cue === "predator-alert") {
+    playTone(392, 0, 0.18, "triangle", 0.045);
+    playTone(262, 0.12, 0.24, "triangle", 0.045);
+  }
+}
+
 function captureSilhouette() {
   if (gameOutcome !== "playing" || activeBeam || jungleLightExpired
     || (currentLevel === 1 && !litTargets.has("upper"))
@@ -485,6 +569,12 @@ function captureSilhouette() {
   }
 
   capturedSilhouettes.add(selectedSilhouette);
+  const capturedTarget = document.querySelector(`#silhouette-${selectedSilhouette}`);
+  capturedTarget.classList.add("capture-burst");
+  capturedTarget.addEventListener("animationend", () => {
+    capturedTarget.classList.remove("capture-burst");
+  }, { once: true });
+  playAudioCue("capture");
   updateSilhouetteState();
   if (litTargets.size < Object.keys(targets).length || capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
     setStatus(`${target.name} captured at ${selectedFocus}% focus.`, "success");
@@ -1023,10 +1113,15 @@ function updatePredatorState(beamPosition, deltaSeconds = 0) {
     dormant: "Canopy quiet. Predator eyes are camouflaged.",
     watch: "Predator watching · the beam entered its detection zone.",
     alert: currentLevel === 1
-      ? "Predator alert · it tracked the beam. Alert is visual only."
+      ? "Predator alert · it tracked the beam. There is no penalty in this lesson."
       : "Predator alert · maximum level reached.",
   };
   predatorStatus.textContent = messages[nextState];
+  if (nextState === "watch") {
+    playAudioCue("predator-watch");
+  } else if (nextState === "alert") {
+    playAudioCue("predator-alert");
+  }
   if (maximumAlertReached) {
     finishGame("lost", "Predator alert reached its maximum. Reset to try again.");
   }
@@ -1215,7 +1310,20 @@ launchButton.addEventListener("click", launchBeam);
 nextLevelButton.addEventListener("click", () => loadLevel(2));
 resetButton.addEventListener("click", resetLevel);
 resultRestartButton.addEventListener("click", resetLevel);
+soundToggle.addEventListener("click", () => {
+  if (audioUnavailable) {
+    return;
+  }
+  soundEnabled = !soundEnabled;
+  updateSoundToggle();
+  if (soundEnabled) {
+    getAudioContext();
+  }
+});
+window.addEventListener("pointerdown", () => getAudioContext(), { once: true });
+window.addEventListener("keydown", () => getAudioContext(), { once: true });
 window.addEventListener("resize", resizeEffectsCanvas);
+updateSoundToggle();
 setFocus(selectedFocus);
 Object.keys(pigments).forEach((route) => {
   updatePigmentDisplay(route);
