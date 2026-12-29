@@ -124,14 +124,15 @@ function updateLightCountdown() {
   lightCountdown.classList.toggle("low-light", jungleLightStarted && remainingSeconds <= 20);
   boardWrap.style.setProperty("--light-fade", String(((1 - remainingRatio) * 0.68).toFixed(3)));
 
-  if (levelComplete) {
-    lightCountdownStatus.textContent = "Level complete · jungle light secured.";
-  } else if (jungleLightExpired) {
-    lightCountdownStatus.textContent = "The jungle has gone dark.";
-  } else if (jungleLightStarted) {
-    lightCountdownStatus.textContent = "Capture all silhouettes before the light fades.";
-  } else {
-    lightCountdownStatus.textContent = "Countdown starts with your first move.";
+  const message = levelComplete
+    ? "Level complete · jungle light secured."
+    : jungleLightExpired
+      ? "The jungle has gone dark."
+      : jungleLightStarted
+        ? "Capture all silhouettes before the light fades."
+        : "Countdown starts with your first move.";
+  if (lightCountdownStatus.textContent !== message) {
+    lightCountdownStatus.textContent = message;
   }
 }
 
@@ -276,6 +277,9 @@ function captureSilhouette() {
 }
 
 function adjustFocusFromPointer(event) {
+  if (jungleLightExpired) {
+    return;
+  }
   startLightCountdown();
   const bounds = irisDisplay.getBoundingClientRect();
   const verticalPosition = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
@@ -756,6 +760,7 @@ apertureControls.addEventListener("click", (event) => {
   if (!button) {
     return;
   }
+  startLightCountdown();
   selectedAperture = button.dataset.aperture;
   setSelection(apertureControls, "aperture", selectedAperture);
   setFocus(selectedFocus);
@@ -766,6 +771,7 @@ routeControls.addEventListener("click", (event) => {
   if (!button) {
     return;
   }
+  startLightCountdown();
   selectedRoute = button.dataset.route;
   setSelection(routeControls, "route", selectedRoute);
 });
@@ -773,6 +779,7 @@ routeControls.addEventListener("click", (event) => {
 pigmentControls.addEventListener("click", (event) => {
   const chargeButton = event.target.closest("button[data-charge-route]");
   if (chargeButton) {
+    startLightCountdown();
     const route = chargeButton.dataset.chargeRoute;
     setNodeCharge(route, !nodeCharges[route]);
     return;
@@ -782,6 +789,7 @@ pigmentControls.addEventListener("click", (event) => {
   if (!button) {
     return;
   }
+  startLightCountdown();
   const route = button.dataset.pigmentRoute;
   pigments[route] = button.dataset.absorbed;
   setPigmentSelection(route, pigments[route]);
@@ -793,6 +801,7 @@ silhouetteControls.addEventListener("click", (event) => {
   if (!button) {
     return;
   }
+  startLightCountdown();
   selectedSilhouette = button.dataset.silhouette;
   updateSilhouetteState();
 });
@@ -800,11 +809,12 @@ silhouetteControls.addEventListener("click", (event) => {
 captureButton.addEventListener("click", captureSilhouette);
 
 focusSlider.addEventListener("input", () => {
+  startLightCountdown();
   setFocus(focusSlider.value);
 });
 
 irisDisplay.addEventListener("pointerdown", (event) => {
-  if (activeBeam) {
+  if (activeBeam || jungleLightExpired) {
     return;
   }
   adjustingFocusWithPointer = true;
@@ -827,7 +837,7 @@ irisDisplay.addEventListener("pointercancel", () => {
 });
 
 irisDisplay.addEventListener("mousedown", (event) => {
-  if (activeBeam || event.button !== 0) {
+  if (activeBeam || jungleLightExpired || event.button !== 0) {
     return;
   }
   event.preventDefault();
@@ -846,7 +856,7 @@ window.addEventListener("mouseup", () => {
 });
 
 junctionNode.addEventListener("keydown", (event) => {
-  if (activeBeam) {
+  if (activeBeam || jungleLightExpired) {
     return;
   }
 
@@ -865,6 +875,7 @@ junctionNode.addEventListener("keydown", (event) => {
   }
 
   event.preventDefault();
+  startLightCountdown();
   junctionPosition = {
     x: Math.max(160, Math.min(400, nextPosition.x)),
     y: Math.max(90, Math.min(250, nextPosition.y)),

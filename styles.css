@@ -145,7 +145,6 @@ h2 {
   background: rgba(3, 8, 10, var(--light-fade, 0));
   content: "";
   pointer-events: none;
-  transition: background 250ms linear;
 }
 
 .board {
@@ -639,7 +638,7 @@ h2 {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #66e1d1, #f0f4d4);
-  transition: width 250ms linear, background 250ms ease;
+  transition: background 250ms ease;
 }
 
 .light-countdown.low-light .light-countdown-fill {
