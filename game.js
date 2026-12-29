@@ -340,6 +340,7 @@ function updateLevelCompletion() {
     launchButton.disabled = true;
     captureButton.disabled = true;
     nextLevelButton.hidden = currentLevel !== 1;
+    launchButton.hidden = currentLevel === 1;
     updateLightCountdown();
     setStatus(
       currentLevel === 1
@@ -752,6 +753,7 @@ function resetLevel() {
   litTargets = new Set();
   capturedSilhouettes = new Set();
   launchButton.disabled = false;
+  launchButton.hidden = false;
   nextLevelButton.hidden = true;
   setControlsDisabled(false);
   predatorAlertHoldRemaining = 0;
