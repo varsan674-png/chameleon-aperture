@@ -215,7 +215,11 @@ function finishBeam(beam) {
   }
 
   if (!beam.exactColorMatch) {
-    const filteredColor = beam.remainingChannels.length ? beam.remainingChannels.join(" and ") : "no color";
+    const filteredColor = beam.remainingChannels.length === 0
+      ? "no color"
+      : beam.remainingChannels.length === 3
+        ? "white light"
+        : beam.remainingChannels.join(" and ");
     setStatus(`The ${beam.target.name} target needs pure ${beam.target.name} light; this route leaves ${filteredColor}.`, "error");
     return;
   }
