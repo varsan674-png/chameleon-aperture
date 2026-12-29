@@ -215,6 +215,22 @@ function drawAmbientParticles(timeSeconds) {
   });
 }
 
+function drawAmbientGlow(timeSeconds) {
+  const pulse = reducedMotion ? 0.3 : 0.24 + (Math.sin(timeSeconds * 1.2) + 1) * 0.08;
+  [
+    { x: 80, y: 170, radius: 42 },
+    { x: 290, y: 170, radius: 36 },
+  ].forEach((light) => {
+    const glow = effectsContext.createRadialGradient(light.x, light.y, 2, light.x, light.y, light.radius);
+    glow.addColorStop(0, `rgba(102, 225, 209, ${pulse})`);
+    glow.addColorStop(1, "rgba(102, 225, 209, 0)");
+    effectsContext.fillStyle = glow;
+    effectsContext.beginPath();
+    effectsContext.arc(light.x, light.y, light.radius, 0, Math.PI * 2);
+    effectsContext.fill();
+  });
+}
+
 function getBeamPosition(beam) {
   const lengths = beam.points.slice(1).map((point, index) => {
     const previous = beam.points[index];
@@ -264,9 +280,9 @@ function gameLoop(timestamp) {
   const deltaSeconds = previousFrameTime ? Math.min((timestamp - previousFrameTime) / 1000, 0.05) : 0;
   previousFrameTime = timestamp;
 
-  resizeEffectsCanvas();
   updateAmbientParticles(deltaSeconds);
   effectsContext.clearRect(0, 0, boardWidth, boardHeight);
+  drawAmbientGlow(timestamp / 1000);
   drawAmbientParticles(timestamp / 1000);
 
   if (activeBeam) {
@@ -302,4 +318,5 @@ routeControls.addEventListener("click", (event) => {
 launchButton.addEventListener("click", launchBeam);
 resetButton.addEventListener("click", resetLevel);
 window.addEventListener("resize", resizeEffectsCanvas);
+resizeEffectsCanvas();
 requestAnimationFrame(gameLoop);
