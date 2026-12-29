@@ -232,6 +232,12 @@ h2 {
   stroke: #66e1d1;
 }
 
+.junction-node:focus-visible {
+  stroke: #d5fff8;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 7px rgba(102, 225, 209, 0.75));
+}
+
 .pigment-node {
   fill: #302e27;
   stroke: #c1a979;
@@ -308,6 +314,9 @@ h2 {
   flex: 0 0 72px;
   width: 72px;
   height: 72px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
 }
 
 .iris-housing {

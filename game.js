@@ -16,15 +16,18 @@ const minimumBrightness = 35;
 const beamDuration = 1.5;
 const boardWidth = 760;
 const boardHeight = 340;
+const initialJunctionPosition = { x: 290, y: 170 };
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let selectedAperture = "white";
 let selectedRoute = "upper";
 let selectedFocus = 50;
+let junctionPosition = { ...initialJunctionPosition };
 let litTargets = new Set();
 let activeBeam = null;
 let previousFrameTime = 0;
 let pigments = { upper: "red", lower: "green" };
+let adjustingFocusWithPointer = false;
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
@@ -42,6 +45,8 @@ const focusSlider = document.querySelector("#iris-focus");
 const focusValue = document.querySelector("#focus-value");
 const irisOpening = document.querySelector("#iris-opening");
 const irisCore = document.querySelector("#iris-core");
+const irisDisplay = document.querySelector(".iris-display");
+const junctionNode = document.querySelector("#junction-node");
 const ambientParticles = Array.from({ length: 30 }, () => ({
   x: 18 + Math.random() * (boardWidth - 36),
   y: 16 + Math.random() * (boardHeight - 32),
@@ -84,6 +89,7 @@ function clearBeam() {
 
 function setControlsDisabled(disabled) {
   focusSlider.disabled = disabled;
+  junctionNode.setAttribute("aria-disabled", String(disabled));
   apertureControls.querySelectorAll("button").forEach((button) => {
     button.disabled = disabled;
   });
@@ -96,10 +102,37 @@ function setControlsDisabled(disabled) {
 }
 
 function setFocus(value) {
-  selectedFocus = Number(value);
+  selectedFocus = Math.max(0, Math.min(100, Number(value)));
+  focusSlider.value = String(selectedFocus);
   focusValue.textContent = `${selectedFocus}%`;
   irisOpening.setAttribute("r", String(27 - selectedFocus * 0.14));
   irisCore.setAttribute("fill", colors[selectedAperture].beam);
+}
+
+function adjustFocusFromPointer(event) {
+  const bounds = irisDisplay.getBoundingClientRect();
+  const verticalPosition = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+  setFocus(Math.round((1 - verticalPosition) * 100));
+}
+
+function updateJunctionPosition() {
+  junctionNode.setAttribute("cx", String(junctionPosition.x));
+  junctionNode.setAttribute("cy", String(junctionPosition.y));
+  document.querySelector("#junction-label").setAttribute("x", String(junctionPosition.x));
+  document.querySelector("#junction-label").setAttribute("y", String(junctionPosition.y + 4));
+  document.querySelector("#junction-caption").setAttribute("x", String(junctionPosition.x));
+  document.querySelector("#junction-caption").setAttribute("y", String(junctionPosition.y + 48));
+
+  document.querySelector("#rail-source-junction").setAttribute("x2", String(junctionPosition.x));
+  document.querySelector("#rail-source-junction").setAttribute("y2", String(junctionPosition.y));
+  document.querySelector("#rail-junction-upper").setAttribute("x1", String(junctionPosition.x));
+  document.querySelector("#rail-junction-upper").setAttribute("y1", String(junctionPosition.y));
+  document.querySelector("#rail-junction-lower").setAttribute("x1", String(junctionPosition.x));
+  document.querySelector("#rail-junction-lower").setAttribute("y1", String(junctionPosition.y));
+  junctionNode.setAttribute(
+    "aria-label",
+    `Move junction at ${junctionPosition.x}, ${junctionPosition.y} with arrow keys`,
+  );
 }
 
 function setPigmentSelection(route, channel) {
@@ -128,8 +161,8 @@ function getRailLoss(focus) {
 
 function getRoutePoints(route) {
   return route === "upper"
-    ? [{ x: 80, y: 170 }, { x: 290, y: 170 }, { x: 500, y: 85 }, { x: 680, y: 85 }]
-    : [{ x: 80, y: 170 }, { x: 290, y: 170 }, { x: 500, y: 255 }, { x: 680, y: 255 }];
+    ? [{ x: 80, y: 170 }, { ...junctionPosition }, { x: 500, y: 85 }, { x: 680, y: 85 }]
+    : [{ x: 80, y: 170 }, { ...junctionPosition }, { x: 500, y: 255 }, { x: 680, y: 255 }];
 }
 
 function updateBrightness(beam) {
@@ -211,6 +244,7 @@ function resetLevel() {
   selectedAperture = "white";
   selectedRoute = "upper";
   selectedFocus = 50;
+  junctionPosition = { ...initialJunctionPosition };
   pigments = { upper: "red", lower: "green" };
   litTargets = new Set();
   launchButton.disabled = false;
@@ -218,6 +252,7 @@ function resetLevel() {
   brightnessValue.textContent = "100%";
   meterFill.style.width = "100%";
   clearBeam();
+  updateJunctionPosition();
   setSelection(apertureControls, "aperture", selectedAperture);
   setSelection(routeControls, "route", selectedRoute);
   focusSlider.value = String(selectedFocus);
@@ -384,10 +419,61 @@ focusSlider.addEventListener("input", () => {
   setFocus(focusSlider.value);
 });
 
+irisDisplay.addEventListener("pointerdown", (event) => {
+  if (activeBeam) {
+    return;
+  }
+  adjustingFocusWithPointer = true;
+  irisDisplay.setPointerCapture(event.pointerId);
+  adjustFocusFromPointer(event);
+});
+
+irisDisplay.addEventListener("pointermove", (event) => {
+  if (adjustingFocusWithPointer) {
+    adjustFocusFromPointer(event);
+  }
+});
+
+irisDisplay.addEventListener("pointerup", () => {
+  adjustingFocusWithPointer = false;
+});
+
+irisDisplay.addEventListener("pointercancel", () => {
+  adjustingFocusWithPointer = false;
+});
+
+junctionNode.addEventListener("keydown", (event) => {
+  if (activeBeam) {
+    return;
+  }
+
+  const step = event.shiftKey ? 25 : 10;
+  const nextPosition = { ...junctionPosition };
+  if (event.key === "ArrowLeft") {
+    nextPosition.x -= step;
+  } else if (event.key === "ArrowRight") {
+    nextPosition.x += step;
+  } else if (event.key === "ArrowUp") {
+    nextPosition.y -= step;
+  } else if (event.key === "ArrowDown") {
+    nextPosition.y += step;
+  } else {
+    return;
+  }
+
+  event.preventDefault();
+  junctionPosition = {
+    x: Math.max(160, Math.min(400, nextPosition.x)),
+    y: Math.max(90, Math.min(250, nextPosition.y)),
+  };
+  updateJunctionPosition();
+});
+
 launchButton.addEventListener("click", launchBeam);
 resetButton.addEventListener("click", resetLevel);
 window.addEventListener("resize", resizeEffectsCanvas);
 setFocus(selectedFocus);
 Object.keys(pigments).forEach(updatePigmentDisplay);
+updateJunctionPosition();
 resizeEffectsCanvas();
 requestAnimationFrame(gameLoop);

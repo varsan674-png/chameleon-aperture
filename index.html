@@ -75,19 +75,19 @@
                 <path d="M0 340V325C24 315 38 302 49 286C55 307 70 319 88 324C70 329 60 334 54 340ZM760 340V325C736 315 722 302 711 286C705 307 690 319 672 324C690 329 700 334 706 340Z"></path>
               </g>
             </g>
-            <line class="rail" x1="80" y1="170" x2="290" y2="170"></line>
-            <line class="rail route-rail route-upper" x1="290" y1="170" x2="500" y2="85"></line>
+            <line class="rail" id="rail-source-junction" x1="80" y1="170" x2="290" y2="170"></line>
+            <line class="rail route-rail route-upper" id="rail-junction-upper" x1="290" y1="170" x2="500" y2="85"></line>
             <line class="rail route-rail route-upper" x1="500" y1="85" x2="680" y2="85"></line>
-            <line class="rail route-rail route-lower" x1="290" y1="170" x2="500" y2="255"></line>
+            <line class="rail route-rail route-lower" id="rail-junction-lower" x1="290" y1="170" x2="500" y2="255"></line>
             <line class="rail route-rail route-lower" x1="500" y1="255" x2="680" y2="255"></line>
 
             <circle class="node source-node" cx="80" cy="170" r="24"></circle>
             <text class="node-label" x="80" y="174">S</text>
             <text class="board-caption" x="80" y="218">SOURCE</text>
 
-            <circle class="node junction-node" cx="290" cy="170" r="24"></circle>
-            <text class="node-label" x="290" y="174">J</text>
-            <text class="board-caption" x="290" y="218">JUNCTION</text>
+            <circle class="node junction-node" id="junction-node" cx="290" cy="170" r="24" tabindex="0" role="button" aria-label="Move junction with arrow keys" aria-describedby="junction-help"></circle>
+            <text class="node-label" id="junction-label" x="290" y="174">J</text>
+            <text class="board-caption" id="junction-caption" x="290" y="218">JUNCTION</text>
 
             <circle class="node pigment-node upper-pigment-node absorbs-red" cx="500" cy="85" r="24"></circle>
             <text class="node-label" id="upper-filter-label" x="500" y="89">−R</text>
@@ -133,7 +133,7 @@
                 </label>
                 <input id="iris-focus" type="range" min="0" max="100" value="50">
                 <div class="range-ends"><span>Wide</span><span>Focused</span></div>
-                <p class="control-hint">Tighter focus reduces light lost on each rail.</p>
+                <p class="control-hint">Drag the iris: top is focused, bottom is wide. Focus reduces rail fade.</p>
               </div>
             </div>
             <p class="control-subheading">Aperture color</p>
@@ -159,6 +159,7 @@
               <button class="choice-button selected" type="button" data-route="upper" aria-pressed="true">Upper rail</button>
               <button class="choice-button" type="button" data-route="lower" aria-pressed="false">Lower rail</button>
             </div>
+            <p class="control-hint junction-hint" id="junction-help">Tab to the junction, then use arrow keys to reposition it. Hold Shift to move farther.</p>
           </fieldset>
 
           <fieldset class="control-group pigment-group" id="pigment-controls">
