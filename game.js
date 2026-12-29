@@ -48,6 +48,22 @@ const irisOpening = document.querySelector("#iris-opening");
 const irisCore = document.querySelector("#iris-core");
 const irisDisplay = document.querySelector("#iris-pointer-control");
 const junctionNode = document.querySelector("#junction-node");
+const networkStatus = document.querySelector("#network-status");
+const networkNodes = [
+  { id: "source", element: document.querySelector("#source-node") },
+  { id: "junction", element: junctionNode },
+  { id: "upper-filter", element: document.querySelector("#upper-filter-node") },
+  { id: "lower-filter", element: document.querySelector("#lower-filter-node") },
+  { id: "blue-target", element: document.querySelector("#blue-target-node") },
+  { id: "red-target", element: document.querySelector("#red-target-node") },
+];
+const networkRails = [
+  { id: "rail-source-junction", label: "source rail", endpoints: ["source", "junction"] },
+  { id: "rail-junction-upper", label: "upper filter rail", endpoints: ["junction", "upper-filter"] },
+  { id: "rail-upper-target", label: "upper target rail", endpoints: ["upper-filter", "blue-target"] },
+  { id: "rail-junction-lower", label: "lower filter rail", endpoints: ["junction", "lower-filter"] },
+  { id: "rail-lower-target", label: "lower target rail", endpoints: ["lower-filter", "red-target"] },
+].map((rail) => ({ ...rail, element: document.querySelector(`#${rail.id}`) }));
 const ambientParticles = Array.from({ length: 30 }, () => ({
   x: 18 + Math.random() * (boardWidth - 36),
   y: 16 + Math.random() * (boardHeight - 32),
@@ -134,6 +150,79 @@ function updateJunctionPosition() {
     "aria-label",
     `Move junction at ${junctionPosition.x}, ${junctionPosition.y} with arrow keys`,
   );
+  updateRailConnections();
+}
+
+function pointToSegmentDistance(x, y, line) {
+  const x1 = Number(line.getAttribute("x1"));
+  const y1 = Number(line.getAttribute("y1"));
+  const x2 = Number(line.getAttribute("x2"));
+  const y2 = Number(line.getAttribute("y2"));
+  const deltaX = x2 - x1;
+  const deltaY = y2 - y1;
+  const segmentLengthSquared = deltaX * deltaX + deltaY * deltaY;
+  const projection = segmentLengthSquared === 0
+    ? 0
+    : Math.max(0, Math.min(1, ((x - x1) * deltaX + (y - y1) * deltaY) / segmentLengthSquared));
+  return Math.hypot(x - (x1 + projection * deltaX), y - (y1 + projection * deltaY));
+}
+
+function updateRailConnections() {
+  const adjacency = new Map(networkNodes.map((node) => [node.id, new Set()]));
+  const connectedNodeIds = new Set();
+  const junctionRails = [];
+  let connectedRails = 0;
+
+  networkRails.forEach((rail) => {
+    const contacts = networkNodes.filter((node) => {
+      const x = Number(node.element.getAttribute("cx"));
+      const y = Number(node.element.getAttribute("cy"));
+      const radius = Number(node.element.getAttribute("r")) + 4;
+      return pointToSegmentDistance(x, y, rail.element) <= radius;
+    });
+
+    contacts.forEach((node) => connectedNodeIds.add(node.id));
+    rail.element.classList.toggle("node-contact", contacts.length >= 2);
+    rail.element.classList.toggle("extra-node-contact", contacts.some((node) => (
+      node.id === "junction" && !rail.endpoints.includes("junction")
+    )));
+    if (contacts.length >= 2) {
+      connectedRails += 1;
+      contacts.forEach((node, index) => {
+        contacts.slice(index + 1).forEach((otherNode) => {
+          adjacency.get(node.id).add(otherNode.id);
+          adjacency.get(otherNode.id).add(node.id);
+        });
+      });
+    }
+    if (contacts.some((node) => node.id === "junction")) {
+      junctionRails.push(rail);
+    }
+  });
+
+  networkNodes.forEach((node) => {
+    node.element.classList.toggle("rail-connected", connectedNodeIds.has(node.id));
+  });
+
+  const reachable = new Set(["source"]);
+  const pending = ["source"];
+  while (pending.length) {
+    const nodeId = pending.pop();
+    adjacency.get(nodeId).forEach((neighbor) => {
+      if (!reachable.has(neighbor)) {
+        reachable.add(neighbor);
+        pending.push(neighbor);
+      }
+    });
+  }
+
+  const extraJunctionRails = junctionRails
+    .filter((rail) => !rail.endpoints.includes("junction"))
+    .map((rail) => rail.label);
+  const junctionConnection = extraJunctionRails.length
+    ? `junction also contacts ${extraJunctionRails.join(" and ")}`
+    : `junction contacts ${junctionRails.length} rails`;
+  networkStatus.textContent = `${reachable.size}/${networkNodes.length} nodes linked · ${connectedRails}/${networkRails.length} rails connected · ${junctionConnection}`;
 }
 
 function setPigmentSelection(route, channel) {

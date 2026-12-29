@@ -204,6 +204,13 @@ h2 {
   pointer-events: none;
 }
 
+.network-status {
+  margin: -10px 0 16px;
+  color: #92b7a8;
+  font-size: 0.68rem;
+  letter-spacing: 0.025em;
+}
+
 .rail {
   fill: none;
   stroke: #394753;
@@ -218,8 +225,17 @@ h2 {
   stroke-width: 8;
 }
 
+.rail.extra-node-contact {
+  stroke: #88e9bd;
+  filter: drop-shadow(0 0 7px rgba(110, 232, 176, 0.65));
+}
+
 .node {
   stroke-width: 2;
+}
+
+.node.rail-connected {
+  stroke-width: 2.5;
 }
 
 .source-node {
