@@ -13,10 +13,16 @@ const targets = {
 const railCost = 18;
 const railCount = 3;
 const minimumBrightness = 35;
+const beamDuration = 1.5;
+const boardWidth = 760;
+const boardHeight = 340;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let selectedAperture = "white";
 let selectedRoute = "upper";
 let litTargets = new Set();
+let activeBeam = null;
+let previousFrameTime = 0;
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
@@ -26,6 +32,16 @@ const statusMessage = document.querySelector("#status-message");
 const brightnessValue = document.querySelector("#brightness-value");
 const meterFill = document.querySelector("#meter-fill");
 const targetCount = document.querySelector("#target-count");
+const board = document.querySelector(".board");
+const effectsCanvas = document.querySelector("#board-effects");
+const effectsContext = effectsCanvas.getContext("2d");
+const ambientParticles = Array.from({ length: 30 }, () => ({
+  x: 18 + Math.random() * (boardWidth - 36),
+  y: 16 + Math.random() * (boardHeight - 32),
+  radius: 0.6 + Math.random() * 1.5,
+  speed: 3 + Math.random() * 9,
+  phase: Math.random() * Math.PI * 2,
+}));
 
 function setSelection(container, attribute, value) {
   container.querySelectorAll("button").forEach((button) => {
@@ -59,8 +75,61 @@ function clearBeam() {
   });
 }
 
+function setControlsDisabled(disabled) {
+  apertureControls.querySelectorAll("button").forEach((button) => {
+    button.disabled = disabled;
+  });
+  routeControls.querySelectorAll("button").forEach((button) => {
+    button.disabled = disabled;
+  });
+}
+
+function getRoutePoints(route) {
+  return route === "upper"
+    ? [{ x: 80, y: 170 }, { x: 290, y: 170 }, { x: 500, y: 85 }, { x: 680, y: 85 }]
+    : [{ x: 80, y: 170 }, { x: 290, y: 170 }, { x: 500, y: 255 }, { x: 680, y: 255 }];
+}
+
+function updateBrightness(beam) {
+  const progress = Math.min(1, beam.elapsed / beam.duration);
+  const completedRails = Math.min(railCount, Math.floor(progress * railCount));
+  const brightness = 100 - completedRails * railCost;
+  brightnessValue.textContent = `${brightness}%`;
+  meterFill.style.width = `${brightness}%`;
+}
+
+function finishBeam(beam) {
+  activeBeam = null;
+  launchButton.disabled = false;
+  setControlsDisabled(false);
+  brightnessValue.textContent = `${beam.remainingBrightness}%`;
+  meterFill.style.width = `${beam.remainingBrightness}%`;
+
+  if (beam.remainingBrightness < minimumBrightness) {
+    setStatus(`The beam faded to ${beam.remainingBrightness}% before reaching the ${beam.target.name} target.`, "error");
+    return;
+  }
+
+  if (!beam.exactColorMatch) {
+    const filteredColor = beam.remainingChannels.length ? beam.remainingChannels.join(" and ") : "no color";
+    setStatus(`The ${beam.target.name} target needs pure ${beam.target.name} light; this route leaves ${filteredColor}.`, "error");
+    return;
+  }
+
+  if (litTargets.has(beam.route)) {
+    setStatus(`The ${beam.target.name} target is already lit. Choose the other rail to finish the level.`);
+    return;
+  }
+
+  litTargets.add(beam.route);
+  updateTargets();
+  if (litTargets.size < 2) {
+    setStatus(`Nice! The ${beam.target.name} target is lit. Switch rails and choose the other target's color.`, "success");
+  }
+}
+
 function launchBeam() {
-  if (litTargets.size === 2) {
+  if (litTargets.size === 2 || activeBeam) {
     return;
   }
 
@@ -71,43 +140,35 @@ function launchBeam() {
   const remainingChannels = aperture.channels.filter((channel) => channel !== target.absorbed);
   const remainingBrightness = 100 - railCost * railCount;
   const routeClass = selectedRoute === "upper" ? ".route-upper" : ".route-lower";
+  const exactColorMatch = remainingChannels.length === 1 && remainingChannels[0] === target.color;
 
   document.querySelectorAll(routeClass).forEach((rail) => {
     rail.classList.add("lit");
     rail.style.setProperty("--beam-color", aperture.beam);
   });
-  brightnessValue.textContent = `${remainingBrightness}%`;
-  meterFill.style.width = `${remainingBrightness}%`;
-
-  const exactColorMatch = remainingChannels.length === 1 && remainingChannels[0] === target.color;
-  if (remainingBrightness < minimumBrightness) {
-    setStatus(`The beam faded to ${remainingBrightness}% before reaching the ${target.name} target.`, "error");
-    return;
-  }
-
-  if (!exactColorMatch) {
-    const filteredColor = remainingChannels.length ? remainingChannels.join(" and ") : "no color";
-    setStatus(`The ${target.name} target needs pure ${target.name} light; this route leaves ${filteredColor}.`, "error");
-    return;
-  }
-
-  if (litTargets.has(selectedRoute)) {
-    setStatus(`The ${target.name} target is already lit. Choose the other rail to finish the level.`);
-    return;
-  }
-
-  litTargets.add(selectedRoute);
-  updateTargets();
-  if (litTargets.size < 2) {
-    setStatus(`Nice! The ${target.name} target is lit. Switch rails and choose the other target's color.`, "success");
-  }
+  activeBeam = {
+    route: selectedRoute,
+    target,
+    color: aperture.beam,
+    remainingChannels,
+    remainingBrightness,
+    exactColorMatch,
+    points: getRoutePoints(selectedRoute),
+    elapsed: 0,
+    duration: reducedMotion ? 0.15 : beamDuration,
+  };
+  launchButton.disabled = true;
+  setControlsDisabled(true);
+  setStatus(`The ${aperture.label} beam is traveling along the ${selectedRoute} rail...`);
 }
 
 function resetLevel() {
+  activeBeam = null;
   selectedAperture = "white";
   selectedRoute = "upper";
   litTargets = new Set();
   launchButton.disabled = false;
+  setControlsDisabled(false);
   brightnessValue.textContent = "100%";
   meterFill.style.width = "100%";
   clearBeam();
@@ -115,6 +176,109 @@ function resetLevel() {
   setSelection(routeControls, "route", selectedRoute);
   updateTargets();
   setStatus("White light contains all three colors. Pick a pure color to match a target.");
+}
+
+function resizeEffectsCanvas() {
+  const bounds = board.getBoundingClientRect();
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(bounds.width * pixelRatio);
+  const height = Math.round(bounds.height * pixelRatio);
+
+  if (effectsCanvas.width !== width || effectsCanvas.height !== height) {
+    effectsCanvas.width = width;
+    effectsCanvas.height = height;
+  }
+  effectsContext.setTransform(width / boardWidth, 0, 0, height / boardHeight, 0, 0);
+}
+
+function updateAmbientParticles(deltaSeconds) {
+  if (reducedMotion) {
+    return;
+  }
+  ambientParticles.forEach((particle) => {
+    particle.x += particle.speed * deltaSeconds;
+    particle.y += Math.sin(particle.phase + particle.x * 0.018) * deltaSeconds * 2;
+    if (particle.x > boardWidth + 8) {
+      particle.x = -8;
+      particle.y = 16 + Math.random() * (boardHeight - 32);
+    }
+  });
+}
+
+function drawAmbientParticles(timeSeconds) {
+  ambientParticles.forEach((particle) => {
+    const shimmer = reducedMotion ? 0.35 : 0.18 + (Math.sin(timeSeconds * 1.5 + particle.phase) + 1) * 0.11;
+    effectsContext.beginPath();
+    effectsContext.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+    effectsContext.fillStyle = `rgba(183, 241, 231, ${shimmer})`;
+    effectsContext.fill();
+  });
+}
+
+function getBeamPosition(beam) {
+  const lengths = beam.points.slice(1).map((point, index) => {
+    const previous = beam.points[index];
+    return Math.hypot(point.x - previous.x, point.y - previous.y);
+  });
+  const totalLength = lengths.reduce((total, length) => total + length, 0);
+  let remainingDistance = totalLength * Math.min(1, beam.elapsed / beam.duration);
+
+  for (let index = 0; index < lengths.length; index += 1) {
+    const length = lengths[index];
+    if (remainingDistance <= length || index === lengths.length - 1) {
+      const start = beam.points[index];
+      const end = beam.points[index + 1];
+      const segmentProgress = Math.min(1, remainingDistance / length);
+      return {
+        x: start.x + (end.x - start.x) * segmentProgress,
+        y: start.y + (end.y - start.y) * segmentProgress,
+      };
+    }
+    remainingDistance -= length;
+  }
+  return beam.points[beam.points.length - 1];
+}
+
+function drawBeamSprite(beam) {
+  const position = getBeamPosition(beam);
+  const fade = 1 - (beam.elapsed / beam.duration) * 0.35;
+  const glow = effectsContext.createRadialGradient(position.x, position.y, 1, position.x, position.y, 23);
+  glow.addColorStop(0, beam.color);
+  glow.addColorStop(0.22, beam.color);
+  glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+  effectsContext.save();
+  effectsContext.globalAlpha = fade;
+  effectsContext.fillStyle = glow;
+  effectsContext.beginPath();
+  effectsContext.arc(position.x, position.y, 23, 0, Math.PI * 2);
+  effectsContext.fill();
+  effectsContext.fillStyle = "#ffffff";
+  effectsContext.beginPath();
+  effectsContext.arc(position.x, position.y, 4.5, 0, Math.PI * 2);
+  effectsContext.fill();
+  effectsContext.restore();
+}
+
+function gameLoop(timestamp) {
+  const deltaSeconds = previousFrameTime ? Math.min((timestamp - previousFrameTime) / 1000, 0.05) : 0;
+  previousFrameTime = timestamp;
+
+  resizeEffectsCanvas();
+  updateAmbientParticles(deltaSeconds);
+  effectsContext.clearRect(0, 0, boardWidth, boardHeight);
+  drawAmbientParticles(timestamp / 1000);
+
+  if (activeBeam) {
+    activeBeam.elapsed = Math.min(activeBeam.duration, activeBeam.elapsed + deltaSeconds);
+    updateBrightness(activeBeam);
+    drawBeamSprite(activeBeam);
+    if (activeBeam.elapsed >= activeBeam.duration) {
+      finishBeam(activeBeam);
+    }
+  }
+
+  requestAnimationFrame(gameLoop);
 }
 
 apertureControls.addEventListener("click", (event) => {
@@ -137,3 +301,5 @@ routeControls.addEventListener("click", (event) => {
 
 launchButton.addEventListener("click", launchBeam);
 resetButton.addEventListener("click", resetLevel);
+window.addEventListener("resize", resizeEffectsCanvas);
+requestAnimationFrame(gameLoop);

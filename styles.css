@@ -127,6 +127,7 @@ h2 {
 }
 
 .board-wrap {
+  position: relative;
   margin: 18px -4px 20px;
   overflow: hidden;
   border: 1px solid rgba(129, 153, 168, 0.12);
@@ -143,6 +144,15 @@ h2 {
   min-height: 230px;
 }
 
+.board-effects {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .rail {
   fill: none;
   stroke: #394753;
@@ -154,8 +164,7 @@ h2 {
 .rail.lit {
   stroke: var(--beam-color, #f4f7f8);
   filter: drop-shadow(0 0 7px var(--beam-color, #f4f7f8));
-  stroke-dasharray: 12 7;
-  animation: beam-flow 700ms linear infinite;
+  stroke-width: 8;
 }
 
 .node {
@@ -426,12 +435,6 @@ h2 {
   max-width: 250px !important;
   color: #74838e;
   text-align: right;
-}
-
-@keyframes beam-flow {
-  to {
-    stroke-dashoffset: -19;
-  }
 }
 
 @media (max-width: 700px) {
