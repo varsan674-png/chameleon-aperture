@@ -38,6 +38,7 @@ let selectedAperture = "white";
 let selectedRoute = "upper";
 let selectedFocus = 50;
 let currentLevel = 1;
+let levelTwoUnlocked = false;
 let targets = { upper: levelTwoTargets.upper };
 let silhouetteTargets = { moth: { name: "Moth", focus: 80 } };
 let selectedSilhouette = "moth";
@@ -67,6 +68,7 @@ const launchButton = document.querySelector("#launch-button");
 const captureButton = document.querySelector("#capture-button");
 const nextLevelButton = document.querySelector("#next-level-button");
 const resetButton = document.querySelector("#reset-button");
+const resultRestartButton = document.querySelector("#result-restart-button");
 const statusMessage = document.querySelector("#status-message");
 const levelPill = document.querySelector("#level-number");
 const levelName = document.querySelector("#level-name");
@@ -170,6 +172,9 @@ function setStatus(message, type = "") {
 }
 
 function loadLevel(level) {
+  if (level === 2 && !levelTwoUnlocked) {
+    return;
+  }
   currentLevel = level;
   targets = level === 1
     ? { upper: levelTwoTargets.upper }
@@ -288,6 +293,9 @@ function finishGame(outcome, message) {
     return;
   }
   gameOutcome = outcome;
+  if (outcome === "won" && currentLevel === 1) {
+    levelTwoUnlocked = true;
+  }
   jungleLightStarted = false;
   jungleLightLastTimestamp = null;
   activeBeam = null;
@@ -295,8 +303,9 @@ function finishGame(outcome, message) {
   setControlsDisabled(true);
   launchButton.disabled = true;
   captureButton.disabled = true;
-  nextLevelButton.hidden = outcome !== "won" || currentLevel !== 1;
+  nextLevelButton.hidden = currentLevel !== 1 || !levelTwoUnlocked;
   launchButton.hidden = outcome === "won" && currentLevel === 1;
+  resetButton.hidden = true;
   gameResult.classList.toggle("victory", outcome === "won");
   gameResult.classList.toggle("defeat", outcome === "lost");
   gameResultTitle.textContent = outcome === "won" ? "VICTORY" : "DEFEAT";
@@ -828,7 +837,8 @@ function resetLevel() {
   capturedSilhouettes = new Set();
   launchButton.disabled = false;
   launchButton.hidden = false;
-  nextLevelButton.hidden = true;
+  nextLevelButton.hidden = currentLevel !== 1 || !levelTwoUnlocked;
+  resetButton.hidden = false;
   gameResult.hidden = true;
   gameResult.classList.remove("victory", "defeat");
   gameResultTitle.textContent = "";
@@ -1204,6 +1214,7 @@ junctionNode.addEventListener("keydown", (event) => {
 launchButton.addEventListener("click", launchBeam);
 nextLevelButton.addEventListener("click", () => loadLevel(2));
 resetButton.addEventListener("click", resetLevel);
+resultRestartButton.addEventListener("click", resetLevel);
 window.addEventListener("resize", resizeEffectsCanvas);
 setFocus(selectedFocus);
 Object.keys(pigments).forEach((route) => {

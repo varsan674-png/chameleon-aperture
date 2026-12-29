@@ -145,6 +145,7 @@ h2 {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
   margin: 12px 0;
   padding: 13px 16px;
   border: 1px solid transparent;
@@ -153,8 +154,14 @@ h2 {
   line-height: 1.4;
 }
 
+.game-result-copy {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .game-result strong {
-  flex: 0 0 auto;
   letter-spacing: 0.08em;
 }
 
