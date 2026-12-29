@@ -10,6 +10,13 @@ const targets = {
   lower: { color: "red", name: "red" },
 };
 
+const silhouetteTargets = {
+  moth: { name: "Moth", focus: 25 },
+  frog: { name: "Frog", focus: 60 },
+  gecko: { name: "Gecko", focus: 85 },
+};
+const focusTolerance = 6;
+
 const railCost = 18;
 const railCount = 3;
 const minimumBrightness = 35;
@@ -22,8 +29,10 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 let selectedAperture = "white";
 let selectedRoute = "upper";
 let selectedFocus = 50;
+let selectedSilhouette = "moth";
 let junctionPosition = { ...initialJunctionPosition };
 let litTargets = new Set();
+let capturedSilhouettes = new Set();
 let activeBeam = null;
 let previousFrameTime = 0;
 let pigments = { upper: "red", lower: "green" };
@@ -33,12 +42,16 @@ let adjustingFocusWithPointer = false;
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
 const pigmentControls = document.querySelector("#pigment-controls");
+const silhouetteControls = document.querySelector("#silhouette-controls");
 const launchButton = document.querySelector("#launch-button");
+const captureButton = document.querySelector("#capture-button");
 const resetButton = document.querySelector("#reset-button");
 const statusMessage = document.querySelector("#status-message");
 const brightnessValue = document.querySelector("#brightness-value");
 const meterFill = document.querySelector("#meter-fill");
 const targetCount = document.querySelector("#target-count");
+const silhouetteCount = document.querySelector("#silhouette-count");
+const silhouetteFocusStatus = document.querySelector("#silhouette-focus-status");
 const board = document.querySelector(".board");
 const effectsCanvas = document.querySelector("#board-effects");
 const effectsContext = effectsCanvas.getContext("2d");
@@ -92,10 +105,9 @@ function updateTargets() {
   document.querySelector(".target-blue").classList.toggle("lit", litTargets.has("upper"));
   document.querySelector(".target-red").classList.toggle("lit", litTargets.has("lower"));
   targetCount.innerHTML = `${litTargets.size} <span>/ 2 lit</span>`;
-
-  if (litTargets.size === 2) {
-    launchButton.disabled = true;
-    setStatus("Both targets are lit. You solved the level!", "success");
+  updateLevelCompletion();
+  if (litTargets.size === 2 && capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
+    setStatus("Both color targets are lit. Capture the remaining jungle silhouettes to finish the level.", "success");
   }
 }
 
@@ -118,6 +130,9 @@ function setControlsDisabled(disabled) {
   pigmentControls.querySelectorAll("button").forEach((button) => {
     button.disabled = disabled;
   });
+  silhouetteControls.querySelectorAll("button").forEach((button) => {
+    button.disabled = disabled;
+  });
 }
 
 function setFocus(value) {
@@ -126,6 +141,80 @@ function setFocus(value) {
   focusValue.textContent = `${selectedFocus}%`;
   irisOpening.setAttribute("r", String(27 - selectedFocus * 0.14));
   irisCore.setAttribute("fill", colors[selectedAperture].beam);
+  updateSilhouetteFocus();
+}
+
+function updateLevelCompletion() {
+  const allTargetsLit = litTargets.size === 2;
+  const allSilhouettesCaptured = capturedSilhouettes.size === Object.keys(silhouetteTargets).length;
+  launchButton.disabled = Boolean(activeBeam) || allTargetsLit;
+  captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette);
+
+  if (allTargetsLit && allSilhouettesCaptured) {
+    launchButton.disabled = true;
+    captureButton.disabled = true;
+    setStatus("Both light targets and all jungle silhouettes captured. Level complete!", "success");
+  }
+}
+
+function updateSilhouetteFocus() {
+  Object.entries(silhouetteTargets).forEach(([id, target]) => {
+    const difference = Math.abs(selectedFocus - target.focus);
+    const inFocus = difference <= focusTolerance;
+    const silhouette = document.querySelector(`#silhouette-${id}`);
+    silhouette.classList.toggle("selected", id === selectedSilhouette);
+    silhouette.classList.toggle("in-focus", inFocus);
+    silhouette.classList.toggle("captured", capturedSilhouettes.has(id));
+    silhouette.style.setProperty("--silhouette-blur", `${Math.min(6, difference * 0.35)}px`);
+    silhouette.style.opacity = capturedSilhouettes.has(id)
+      ? "0.95"
+      : String(Math.max(0.16, 0.66 - difference / 130));
+  });
+
+  const target = silhouetteTargets[selectedSilhouette];
+  const difference = Math.abs(selectedFocus - target.focus);
+  if (capturedSilhouettes.has(selectedSilhouette)) {
+    silhouetteFocusStatus.textContent = `${target.name} captured. Choose another silhouette.`;
+  } else if (difference <= focusTolerance) {
+    silhouetteFocusStatus.textContent = `${target.name} is in focus. Capture is ready.`;
+  } else if (difference <= focusTolerance * 2) {
+    silhouetteFocusStatus.textContent = `${target.name} is almost in focus. Adjust the iris slightly.`;
+  } else {
+    silhouetteFocusStatus.textContent = `${target.name} is out of focus. Adjust the iris to find its silhouette.`;
+  }
+  captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette);
+}
+
+function updateSilhouetteState() {
+  silhouetteCount.textContent = `${capturedSilhouettes.size} / ${Object.keys(silhouetteTargets).length} captured`;
+  silhouetteControls.querySelectorAll("button[data-silhouette]").forEach((button) => {
+    const selected = button.dataset.silhouette === selectedSilhouette;
+    const captured = capturedSilhouettes.has(button.dataset.silhouette);
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    button.querySelector(".capture-state").textContent = captured ? "Captured" : "Uncaptured";
+  });
+  updateSilhouetteFocus();
+  updateLevelCompletion();
+}
+
+function captureSilhouette() {
+  if (activeBeam || capturedSilhouettes.has(selectedSilhouette)) {
+    return;
+  }
+
+  const target = silhouetteTargets[selectedSilhouette];
+  const difference = Math.abs(selectedFocus - target.focus);
+  if (difference > focusTolerance) {
+    setStatus(`${target.name} is still blurred. Adjust focus to within ${focusTolerance}% of the target.`, "error");
+    return;
+  }
+
+  capturedSilhouettes.add(selectedSilhouette);
+  updateSilhouetteState();
+  if (litTargets.size < 2 || capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
+    setStatus(`${target.name} captured at ${selectedFocus}% focus.`, "success");
+  }
 }
 
 function adjustFocusFromPointer(event) {
