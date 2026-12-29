@@ -112,8 +112,8 @@
           <fieldset class="control-group">
             <legend><span class="step-number">1</span> Shape and tint the aperture</legend>
             <div class="iris-control">
-              <svg class="iris-display" viewBox="0 0 100 100" aria-hidden="true">
-                <rect class="iris-hit-area" x="0" y="0" width="100" height="100"></rect>
+              <div class="iris-widget" id="iris-pointer-control" aria-hidden="true">
+                <svg class="iris-display" viewBox="0 0 100 100">
                 <circle class="iris-housing" cx="50" cy="50" r="47"></circle>
                 <circle class="iris-rim" cx="50" cy="50" r="39"></circle>
                 <g class="iris-blades">
@@ -126,7 +126,8 @@
                 </g>
                 <circle class="iris-opening" id="iris-opening" cx="50" cy="50" r="20"></circle>
                 <circle class="iris-core" id="iris-core" cx="50" cy="50" r="4"></circle>
-              </svg>
+                </svg>
+              </div>
               <div class="focus-control">
                 <label class="focus-label" for="iris-focus">
                   <span>IRIS FOCUS</span>

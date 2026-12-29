@@ -45,7 +45,7 @@ const focusSlider = document.querySelector("#iris-focus");
 const focusValue = document.querySelector("#focus-value");
 const irisOpening = document.querySelector("#iris-opening");
 const irisCore = document.querySelector("#iris-core");
-const irisDisplay = document.querySelector(".iris-display");
+const irisDisplay = document.querySelector("#iris-pointer-control");
 const junctionNode = document.querySelector("#junction-node");
 const ambientParticles = Array.from({ length: 30 }, () => ({
   x: 18 + Math.random() * (boardWidth - 36),
