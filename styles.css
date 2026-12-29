@@ -137,6 +137,17 @@ h2 {
     linear-gradient(135deg, #10211e, #111820 58%, #171b27);
 }
 
+.board-wrap::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(3, 8, 10, var(--light-fade, 0));
+  content: "";
+  pointer-events: none;
+  transition: background 250ms linear;
+}
+
 .board {
   display: block;
   width: 100%;
@@ -590,6 +601,60 @@ h2 {
   color: var(--cyan);
   font-size: 0.72rem;
   font-weight: 650;
+}
+
+.light-countdown {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(129, 153, 168, 0.14);
+  border-radius: 9px;
+  background: rgba(10, 17, 22, 0.28);
+}
+
+.light-countdown-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  color: #aab8c1;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+#light-countdown-value {
+  color: #e5ecef;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+.light-countdown-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #303b44;
+}
+
+.light-countdown-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #66e1d1, #f0f4d4);
+  transition: width 250ms linear, background 250ms ease;
+}
+
+.light-countdown.low-light .light-countdown-fill {
+  background: linear-gradient(90deg, #ff727c, #ffc16b);
+}
+
+.light-countdown-status {
+  margin: 6px 0 0;
+  color: #8999a3;
+  font-size: 0.66rem;
+}
+
+.light-countdown.low-light .light-countdown-status,
+.light-countdown.low-light #light-countdown-value {
+  color: #ffae91;
 }
 
 .silhouette-options {

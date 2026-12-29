@@ -218,6 +218,24 @@
               <span class="silhouette-count" id="silhouette-count">0 / 3 captured</span>
             </legend>
             <p class="control-hint">Select a silhouette, match its focus, then capture it before the light fades.</p>
+            <div class="light-countdown">
+              <div class="light-countdown-heading">
+                <span>JUNGLE LIGHT</span>
+                <span id="light-countdown-value">1:30</span>
+              </div>
+              <div
+                class="light-countdown-track"
+                id="light-countdown-track"
+                role="progressbar"
+                aria-label="Time remaining before the jungle light fades"
+                aria-valuemin="0"
+                aria-valuemax="90"
+                aria-valuenow="90"
+              >
+                <div class="light-countdown-fill" id="light-countdown-fill"></div>
+              </div>
+              <p class="light-countdown-status" id="light-countdown-status">Countdown starts with your first move.</p>
+            </div>
             <div class="silhouette-options">
               <button class="choice-button selected silhouette-button" type="button" data-silhouette="moth" aria-pressed="true">
                 <span>Moth</span><span class="capture-state" data-capture-state="moth">Uncaptured</span>
@@ -240,7 +258,7 @@
           <button class="launch-button" id="launch-button" type="button">Launch beam <span aria-hidden="true">↗</span></button>
           <button class="reset-button" id="reset-button" type="button">Reset level</button>
           <div class="light-meter" aria-label="Beam brightness">
-            <div class="meter-heading"><span>LIGHT REMAINING</span><span id="brightness-value">100%</span></div>
+            <div class="meter-heading"><span>BEAM BRIGHTNESS</span><span id="brightness-value">100%</span></div>
             <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
           </div>
         </div>
@@ -252,7 +270,7 @@
 
       <footer class="rules">
         <p><strong>How it works</strong> The aperture selects beam color and focus. Match the lens focus to each jungle silhouette and capture it. A charged pigment node absorbs its selected color once, then discharges; a depleted node passes light unchanged until recharged. Same-color charged nodes on one rail cause an 18% brightness penalty on launch. Color targets need an exact match; focus lowers rail fade from 18% to 14% per rail.</p>
-        <p class="rule-note">Lit targets persist between launches. Each beam starts at 100% before rail fade and conflict penalties.</p>
+        <p class="rule-note">The 90-second jungle-light countdown begins with your first move. Capture every silhouette and light both targets before darkness. Lit targets persist between launches; each beam starts at 100% before rail fade and conflict penalties.</p>
       </footer>
     </main>
   </body>
