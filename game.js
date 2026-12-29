@@ -7,13 +7,10 @@ const colors = {
 
 const targets = {
   upper: { color: "blue", name: "blue" },
-  lower: { color: "red", name: "red" },
 };
 
 const silhouetteTargets = {
   moth: { name: "Moth", focus: 25 },
-  frog: { name: "Frog", focus: 60 },
-  gecko: { name: "Gecko", focus: 85 },
 };
 const focusTolerance = 6;
 
@@ -22,6 +19,7 @@ const railCount = 3;
 const minimumBrightness = 35;
 const beamDuration = 1.5;
 const jungleLightDuration = 90;
+const jungleLightEnabled = false;
 const boardWidth = 760;
 const boardHeight = 340;
 const initialJunctionPosition = { x: 290, y: 170 };
@@ -64,6 +62,7 @@ const boardWrap = document.querySelector(".board-wrap");
 const targetCount = document.querySelector("#target-count");
 const silhouetteCount = document.querySelector("#silhouette-count");
 const silhouetteFocusStatus = document.querySelector("#silhouette-focus-status");
+const tutorialGuide = document.querySelector("#tutorial-guide");
 const board = document.querySelector(".board");
 const effectsCanvas = document.querySelector("#board-effects");
 const effectsContext = effectsCanvas.getContext("2d");
@@ -138,7 +137,7 @@ function updateLightCountdown() {
 }
 
 function startLightCountdown() {
-  if (jungleLightStarted || jungleLightExpired || levelComplete) {
+  if (!jungleLightEnabled || jungleLightStarted || jungleLightExpired || levelComplete) {
     return;
   }
   jungleLightStarted = true;
@@ -161,10 +160,10 @@ function expireJungleLight() {
 function updateTargets() {
   document.querySelector(".target-blue").classList.toggle("lit", litTargets.has("upper"));
   document.querySelector(".target-red").classList.toggle("lit", litTargets.has("lower"));
-  targetCount.innerHTML = `${litTargets.size} <span>/ 2 lit</span>`;
+  targetCount.innerHTML = `${litTargets.size} <span>/ ${Object.keys(targets).length} lit</span>`;
   updateLevelCompletion();
-  if (litTargets.size === 2 && capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
-    setStatus("Both color targets are lit. Capture the remaining jungle silhouettes to finish the level.", "success");
+  if (litTargets.size === Object.keys(targets).length && capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
+    setStatus("Beacon lit. Capture the focused moth to finish the lesson.", "success");
   }
 }
 
@@ -199,13 +198,28 @@ function setFocus(value) {
   irisOpening.setAttribute("r", String(27 - selectedFocus * 0.14));
   irisCore.setAttribute("fill", colors[selectedAperture].beam);
   updateSilhouetteFocus();
+  updateLevelCompletion();
 }
 
 function updateLevelCompletion() {
-  const allTargetsLit = litTargets.size === 2;
+  const allTargetsLit = litTargets.size === Object.keys(targets).length;
   const allSilhouettesCaptured = capturedSilhouettes.size === Object.keys(silhouetteTargets).length;
-  launchButton.disabled = Boolean(activeBeam) || allTargetsLit;
-  captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette);
+  const focusReady = Math.abs(selectedFocus - silhouetteTargets.moth.focus) <= focusTolerance;
+  const apertureReady = selectedAperture === targets.upper.color;
+  launchButton.disabled = Boolean(activeBeam) || allTargetsLit || !focusReady || !apertureReady;
+  captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette) || !focusReady;
+
+  if (!focusReady) {
+    tutorialGuide.textContent = "Step 1 · Focus the iris to 25% until the moth comes into focus.";
+  } else if (!apertureReady) {
+    tutorialGuide.textContent = "Step 2 · Choose blue light. The single charged filter lets blue pass through.";
+  } else if (!allTargetsLit) {
+    tutorialGuide.textContent = "Step 3 · Send the blue beam along the upper rail to the beacon.";
+  } else if (!allSilhouettesCaptured) {
+    tutorialGuide.textContent = "Step 4 · Capture the focused moth. Take your time—there is no countdown.";
+  } else {
+    tutorialGuide.textContent = "Lesson complete · You focused the moth and guided light through one pigment node.";
+  }
 
   if (allTargetsLit && allSilhouettesCaptured) {
     levelComplete = true;
@@ -213,7 +227,7 @@ function updateLevelCompletion() {
     launchButton.disabled = true;
     captureButton.disabled = true;
     updateLightCountdown();
-    setStatus("Both light targets and all jungle silhouettes captured. Level complete!", "success");
+    setStatus("Lesson complete! You focused the moth and lit the blue beacon.", "success");
   }
 }
 
@@ -304,7 +318,7 @@ function updateJunctionPosition() {
   document.querySelector("#rail-junction-lower").setAttribute("y1", String(junctionPosition.y));
   junctionNode.setAttribute(
     "aria-label",
-    `Move junction at ${junctionPosition.x}, ${junctionPosition.y} with arrow keys`,
+    "Fixed junction linking the source to the single pigment node",
   );
   updateRailConnections();
 }
@@ -527,24 +541,26 @@ function finishBeam(beam) {
   }
 
   if (litTargets.has(beam.route)) {
-    setStatus(`The ${beam.target.name} target is already lit. Choose the other rail to finish the level.`);
+    setStatus(`The ${beam.target.name} beacon is already lit.`);
     return;
   }
 
   litTargets.add(beam.route);
   updateTargets();
   const penaltyMessage = beam.conflictPenalty ? ` A charge conflict cost ${beam.conflictPenalty}% brightness.` : "";
-  if (litTargets.size < 2) {
-    setStatus(`Nice! The ${beam.target.name} target is lit. Switch rails and choose the other target's color.${penaltyMessage}`, "success");
+  if (litTargets.size < Object.keys(targets).length) {
+    setStatus(`Nice! The ${beam.target.name} beacon is lit.${penaltyMessage}`, "success");
   } else if (capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
-    setStatus(`Both color targets are lit. Capture the remaining jungle silhouettes to finish the level.${penaltyMessage}`, "success");
+    setStatus(`Beacon lit. Capture the focused moth to finish the lesson.${penaltyMessage}`, "success");
   } else if (penaltyMessage) {
-    setStatus(`Both light targets and all jungle silhouettes captured. Level complete!${penaltyMessage}`, "success");
+    setStatus(`Lesson complete! You focused the moth and lit the blue beacon.${penaltyMessage}`, "success");
   }
 }
 
 function launchBeam() {
-  if (litTargets.size === 2 || activeBeam || jungleLightExpired) {
+  const focusReady = Math.abs(selectedFocus - silhouetteTargets.moth.focus) <= focusTolerance;
+  if (litTargets.size === Object.keys(targets).length || activeBeam || jungleLightExpired
+    || !focusReady || selectedAperture !== targets.upper.color) {
     return;
   }
   startLightCountdown();
@@ -620,7 +636,7 @@ function resetLevel() {
   updateSilhouetteState();
   updateTargets();
   updateLightCountdown();
-  setStatus("White light contains all three colors. Pick a pure color and focus a jungle silhouette to capture it.");
+  setStatus("Welcome to the jungle. Focus the moth, choose blue light, then send it through the single pigment node.");
 }
 
 function resizeEffectsCanvas() {
@@ -731,7 +747,7 @@ function gameLoop(timestamp) {
   drawAmbientGlow(timestamp / 1000);
   drawAmbientParticles(timestamp / 1000);
 
-  if (jungleLightStarted && !jungleLightExpired && !levelComplete) {
+  if (jungleLightEnabled && jungleLightStarted && !jungleLightExpired && !levelComplete) {
     const timerDelta = jungleLightLastTimestamp === null
       ? 0
       : Math.max(0, (timestamp - jungleLightLastTimestamp) / 1000);
@@ -771,6 +787,7 @@ apertureControls.addEventListener("click", (event) => {
   selectedAperture = button.dataset.aperture;
   setSelection(apertureControls, "aperture", selectedAperture);
   setFocus(selectedFocus);
+  updateLevelCompletion();
 });
 
 routeControls.addEventListener("click", (event) => {

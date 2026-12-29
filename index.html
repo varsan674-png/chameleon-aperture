@@ -14,24 +14,26 @@
         <div>
           <p class="eyebrow">LIGHT ROUTING PUZZLE</p>
           <h1>Chameleon Aperture</h1>
-          <p class="intro">Filter the beam. Route it through pigment. Catch the right color before it fades.</p>
+          <p class="intro">A quiet first lesson: focus one jungle silhouette, then guide a beam through a single pigment node.</p>
         </div>
-        <div class="level-pill">LEVEL 01 <span>·</span> First light</div>
+        <div class="level-pill">LEVEL 01 <span>·</span> Gentle first light</div>
       </header>
 
       <section class="game-panel" aria-labelledby="objective-title">
         <div class="objective-row">
           <div>
             <p class="eyebrow">YOUR OBJECTIVE</p>
-            <h2 id="objective-title">Light both color targets</h2>
+            <h2 id="objective-title">Focus the moth and light the beacon</h2>
           </div>
-          <p class="target-count" id="target-count">0 <span>/ 2 lit</span></p>
+          <p class="target-count" id="target-count">0 <span>/ 1 lit</span></p>
         </div>
+
+        <p class="tutorial-guide" id="tutorial-guide" role="status" aria-live="polite">Step 1 · Focus the iris to 25% until the moth comes into focus.</p>
 
         <div class="board-wrap">
           <svg class="board" viewBox="0 0 760 340" role="img" aria-labelledby="board-title board-description">
             <title id="board-title">Light-routing puzzle board</title>
-            <desc id="board-description">A source feeds a repositionable junction with upper and lower rails. Three jungle silhouettes can be focused and captured. A vertical bridge connects the pigment filters; matching charged colors on that rail cause a brightness penalty. Use the arrow keys to move the junction; the routes pass through pigment filters before reaching their targets.</desc>
+            <desc id="board-description">A calm first lesson: follow the single upper rail from the source, through one charged red-absorbing pigment node, to the blue beacon. Focus and capture the moth.</desc>
             <defs>
               <linearGradient id="jungle-sky" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#102622"></stop>
@@ -79,13 +81,13 @@
               <path d="M0 0C-11-16-30-22-28-6C-27 4-15 10-3 7C-12 14-11 22-4 20L0 8C4 20 11 14 3 7C15 10 27 4 28-6C30-22 11-16 0 0Z"></path>
               <path class="silhouette-detail" d="M0 1V17M-19-9L-8-2M19-9L8-2"></path>
             </g>
-            <g class="silhouette-target" id="silhouette-frog" transform="translate(375 286)" aria-hidden="true">
+            <g class="silhouette-target lesson-hidden" id="silhouette-frog" transform="translate(375 286)" aria-hidden="true">
               <path d="M-24 7C-22-4-15-11-6-10L-10-18L-2-19L2-10C11-11 20-4 24 7L18 12L8 8L4 17L0 10L-5 18L-9 8L-19 12Z"></path>
               <circle cx="-10" cy="-15" r="4"></circle>
               <circle cx="10" cy="-15" r="4"></circle>
               <path class="silhouette-detail" d="M-12 1Q0 7 12 1M-19 12L-25 17M19 12L25 17"></path>
             </g>
-            <g class="silhouette-target" id="silhouette-gecko" transform="translate(620 174)" aria-hidden="true">
+            <g class="silhouette-target lesson-hidden" id="silhouette-gecko" transform="translate(620 174)" aria-hidden="true">
               <path d="M-23 0C-13-11 7-11 18-3L28-10L31-6L23 2C18 11 4 13-8 7L-19 16L-23 12L-13 4Z"></path>
               <circle cx="14" cy="-5" r="2.5"></circle>
               <path class="silhouette-detail" d="M-7 6L-13 15L-19 15M3 9L0 19L-5 21M11-7L8-16L3-18M-14-4L-21-11L-26-10"></path>
@@ -93,15 +95,15 @@
             <line class="rail" id="rail-source-junction" x1="80" y1="170" x2="290" y2="170"></line>
             <line class="rail route-rail route-upper" id="rail-junction-upper" x1="290" y1="170" x2="500" y2="85"></line>
             <line class="rail route-rail route-upper" id="rail-upper-target" x1="500" y1="85" x2="680" y2="85"></line>
-            <line class="rail route-rail route-lower" id="rail-junction-lower" x1="290" y1="170" x2="500" y2="255"></line>
-            <line class="rail route-rail route-lower" id="rail-lower-target" x1="500" y1="255" x2="680" y2="255"></line>
-            <line class="rail conflict-rail" id="rail-pigment-bridge" x1="500" y1="85" x2="500" y2="255"></line>
+            <line class="rail route-rail route-lower lesson-hidden" id="rail-junction-lower" x1="290" y1="170" x2="500" y2="255"></line>
+            <line class="rail route-rail route-lower lesson-hidden" id="rail-lower-target" x1="500" y1="255" x2="680" y2="255"></line>
+            <line class="rail conflict-rail lesson-hidden" id="rail-pigment-bridge" x1="500" y1="85" x2="500" y2="255"></line>
 
             <circle class="node source-node" id="source-node" cx="80" cy="170" r="24"></circle>
             <text class="node-label" x="80" y="174">S</text>
             <text class="board-caption" x="80" y="218">SOURCE</text>
 
-            <circle class="node junction-node" id="junction-node" cx="290" cy="170" r="24" tabindex="0" role="group" aria-label="Move junction with arrow keys" aria-describedby="junction-help"></circle>
+            <circle class="node junction-node" id="junction-node" cx="290" cy="170" r="24" aria-label="Fixed junction for the first lesson"></circle>
             <text class="node-label" id="junction-label" x="290" y="174">J</text>
             <text class="board-caption" id="junction-caption" x="290" y="218">JUNCTION</text>
 
@@ -110,27 +112,27 @@
             <text class="node-label" id="upper-filter-label" x="500" y="89">−R</text>
             <text class="board-caption" id="upper-filter-caption" x="500" y="129">RED · CHARGED</text>
 
-            <circle class="node pigment-node lower-pigment-node absorbs-green node-charged" id="lower-filter-node" cx="500" cy="255" r="24"></circle>
-            <circle class="charge-indicator lower-charge-indicator charged" id="lower-charge-indicator" cx="517" cy="238" r="5"></circle>
-            <text class="node-label" id="lower-filter-label" x="500" y="259">−G</text>
-            <text class="board-caption" id="lower-filter-caption" x="500" y="299">GREEN · CHARGED</text>
+            <circle class="node pigment-node lower-pigment-node absorbs-green node-charged lesson-hidden" id="lower-filter-node" cx="500" cy="255" r="24"></circle>
+            <circle class="charge-indicator lower-charge-indicator charged lesson-hidden" id="lower-charge-indicator" cx="517" cy="238" r="5"></circle>
+            <text class="node-label lesson-hidden" id="lower-filter-label" x="500" y="259">−G</text>
+            <text class="board-caption lesson-hidden" id="lower-filter-caption" x="500" y="299">GREEN · CHARGED</text>
 
             <circle class="node target-node target-blue" id="blue-target-node" cx="680" cy="85" r="24"></circle>
             <text class="node-label" x="680" y="89">B</text>
-            <text class="board-caption" x="680" y="129">BLUE TARGET</text>
+            <text class="board-caption" x="680" y="129">BLUE BEACON</text>
 
-            <circle class="node target-node target-red" id="red-target-node" cx="680" cy="255" r="24"></circle>
-            <text class="node-label" x="680" y="259">R</text>
-            <text class="board-caption" x="680" y="299">RED TARGET</text>
+            <circle class="node target-node target-red lesson-hidden" id="red-target-node" cx="680" cy="255" r="24"></circle>
+            <text class="node-label lesson-hidden" x="680" y="259">R</text>
+            <text class="board-caption lesson-hidden" x="680" y="299">RED TARGET</text>
           </svg>
           <canvas class="board-effects" id="board-effects" aria-hidden="true"></canvas>
         </div>
-        <p class="network-status" id="network-status" role="status" aria-live="polite">Checking rail connections…</p>
-        <p class="conflict-status" id="conflict-status" role="status" aria-live="polite">Checking pigment charge conflicts…</p>
+        <p class="network-status" id="network-status" role="status" aria-live="polite" hidden>Checking rail connections…</p>
+        <p class="conflict-status" id="conflict-status" role="status" aria-live="polite" hidden>Checking pigment charge conflicts…</p>
 
         <div class="control-grid">
           <fieldset class="control-group">
-            <legend><span class="step-number">1</span> Shape and tint the aperture</legend>
+            <legend><span class="step-number">1</span> Focus and tint the aperture</legend>
             <div class="iris-control">
               <div class="iris-widget" id="iris-pointer-control" aria-hidden="true">
                 <svg class="iris-display" viewBox="0 0 100 100">
@@ -155,7 +157,7 @@
                 </label>
                 <input id="iris-focus" type="range" min="0" max="100" value="50">
                 <div class="range-ends"><span>Wide</span><span>Focused</span></div>
-                <p class="control-hint">Drag the iris: top is focused, bottom is wide. Focus reduces rail fade.</p>
+                <p class="control-hint">Set focus to 25% to sharpen the moth. Drag the iris: top is focused, bottom is wide.</p>
               </div>
             </div>
             <p class="control-subheading">Aperture color</p>
@@ -175,7 +177,7 @@
             </div>
           </fieldset>
 
-          <fieldset class="control-group">
+          <fieldset class="control-group" hidden>
             <legend><span class="step-number">2</span> Choose a rail at the junction</legend>
             <div class="button-row" id="route-controls">
               <button class="choice-button selected" type="button" data-route="upper" aria-pressed="true">Upper rail</button>
@@ -184,7 +186,7 @@
             <p class="control-hint junction-hint" id="junction-help">Tab to the junction, then use arrow keys to reposition it. Hold Shift to move farther.</p>
           </fieldset>
 
-          <fieldset class="control-group pigment-group" id="pigment-controls">
+          <fieldset class="control-group pigment-group" id="pigment-controls" hidden>
             <legend><span class="step-number">3</span> Shift pigment filters</legend>
             <div class="pigment-rows">
               <div class="pigment-row" data-pigment-row="upper">
@@ -215,10 +217,10 @@
           <fieldset class="control-group silhouette-group" id="silhouette-controls">
             <legend>
               <span class="step-number">4</span> Capture jungle silhouettes
-              <span class="silhouette-count" id="silhouette-count">0 / 3 captured</span>
+              <span class="silhouette-count" id="silhouette-count">0 / 1 captured</span>
             </legend>
-            <p class="control-hint">Select a silhouette, match its focus, then capture it before the light fades.</p>
-            <div class="light-countdown">
+            <p class="control-hint">When the moth is sharp, capture it. There is no timer in this lesson.</p>
+            <div class="light-countdown" hidden>
               <div class="light-countdown-heading">
                 <span>JUNGLE LIGHT</span>
                 <span id="light-countdown-value">1:30</span>
@@ -240,10 +242,10 @@
               <button class="choice-button selected silhouette-button" type="button" data-silhouette="moth" aria-pressed="true">
                 <span>Moth</span><span class="capture-state" data-capture-state="moth">Uncaptured</span>
               </button>
-              <button class="choice-button silhouette-button" type="button" data-silhouette="frog" aria-pressed="false">
+              <button class="choice-button silhouette-button" type="button" data-silhouette="frog" aria-pressed="false" hidden>
                 <span>Frog</span><span class="capture-state" data-capture-state="frog">Uncaptured</span>
               </button>
-              <button class="choice-button silhouette-button" type="button" data-silhouette="gecko" aria-pressed="false">
+              <button class="choice-button silhouette-button" type="button" data-silhouette="gecko" aria-pressed="false" hidden>
                 <span>Gecko</span><span class="capture-state" data-capture-state="gecko">Uncaptured</span>
               </button>
             </div>
@@ -255,7 +257,7 @@
         </div>
 
         <div class="launch-row">
-          <button class="launch-button" id="launch-button" type="button">Launch beam <span aria-hidden="true">↗</span></button>
+          <button class="launch-button" id="launch-button" type="button">Send blue light <span aria-hidden="true">↗</span></button>
           <button class="reset-button" id="reset-button" type="button">Reset level</button>
           <div class="light-meter" aria-label="Beam brightness">
             <div class="meter-heading"><span>BEAM BRIGHTNESS</span><span id="brightness-value">100%</span></div>
@@ -263,14 +265,12 @@
           </div>
         </div>
 
-        <p class="status-message" id="status-message" role="status" aria-live="polite">
-          White light contains all three colors. Pick a pure color; charged filters absorb once, then deplete.
-        </p>
+        <p class="status-message" id="status-message" role="status" aria-live="polite">Welcome to the jungle. Focus the moth, choose blue light, then send it through the single pigment node.</p>
       </section>
 
       <footer class="rules">
-        <p><strong>How it works</strong> The aperture selects beam color and focus. Match the lens focus to each jungle silhouette and capture it. A charged pigment node absorbs its selected color once, then discharges; a depleted node passes light unchanged until recharged. Same-color charged nodes on one rail cause an 18% brightness penalty on launch. Color targets need an exact match; focus lowers rail fade from 18% to 14% per rail.</p>
-        <p class="rule-note">The 90-second jungle-light countdown begins with your first move. Capture every silhouette and light both targets before darkness. Lit targets persist between launches; each beam starts at 100% before rail fade and conflict penalties.</p>
+        <p><strong>First lesson</strong> Set the iris to 25% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1.</p>
+        <p class="rule-note">Take your time—this guided lesson has no countdown.</p>
       </footer>
     </main>
   </body>
