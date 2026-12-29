@@ -293,6 +293,118 @@ h2 {
   font-weight: 650;
 }
 
+.iris-control {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 1px 0 13px;
+  padding: 11px;
+  border: 1px solid rgba(129, 153, 168, 0.14);
+  border-radius: 11px;
+  background: rgba(10, 17, 22, 0.35);
+}
+
+.iris-display {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+}
+
+.iris-housing {
+  fill: #1a252b;
+  stroke: #586d76;
+  stroke-width: 2;
+}
+
+.iris-rim {
+  fill: #131d22;
+  stroke: #32454d;
+  stroke-width: 2;
+}
+
+.iris-blades path {
+  fill: #52656b;
+  stroke: #829496;
+  stroke-width: 1.2;
+}
+
+.iris-opening {
+  fill: #0b1417;
+  stroke: #66e1d1;
+  stroke-width: 1.5;
+  transition: r 180ms ease;
+}
+
+.iris-core {
+  filter: drop-shadow(0 0 5px currentColor);
+  transition: fill 150ms ease;
+}
+
+.focus-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.focus-label,
+.range-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.focus-label {
+  margin-bottom: 5px;
+  color: #aab8c1;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.focus-label output {
+  color: var(--cyan);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+#iris-focus {
+  display: block;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+#iris-focus:focus-visible {
+  outline: 2px solid #b4fff4;
+  outline-offset: 2px;
+}
+
+#iris-focus:disabled {
+  cursor: not-allowed;
+}
+
+.range-ends {
+  color: #75858e;
+  font-size: 0.63rem;
+}
+
+.control-hint {
+  margin: 5px 0 0;
+  color: #8999a3;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.control-subheading {
+  margin: 0 0 8px;
+  color: #aab8c1;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .step-number {
   display: inline-grid;
   width: 19px;
@@ -336,6 +448,11 @@ h2 {
   color: #f2fffd;
 }
 
+.choice-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .choice-button:focus-visible,
 .launch-button:focus-visible,
 .reset-button:focus-visible {
@@ -370,6 +487,71 @@ h2 {
 .swatch-white {
   background: #f0f3f5;
   box-shadow: 0 0 8px rgba(240, 243, 245, 0.45);
+}
+
+.pigment-group {
+  grid-column: 1 / -1;
+}
+
+.pigment-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pigment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(129, 153, 168, 0.14);
+  border-radius: 10px;
+  background: rgba(10, 17, 22, 0.28);
+}
+
+.pigment-name {
+  color: #dce4e9;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.pigment-name span {
+  display: block;
+  margin-top: 3px;
+  color: #8999a3;
+  font-size: 0.66rem;
+  font-weight: 450;
+}
+
+.pigment-button {
+  min-width: 38px;
+  padding-right: 8px;
+  padding-left: 8px;
+  font-weight: 750;
+}
+
+.upper-pigment-node.absorbs-red {
+  fill: rgba(255, 104, 116, 0.16);
+  stroke: #ff727c;
+}
+
+.upper-pigment-node.absorbs-green,
+.lower-pigment-node.absorbs-green {
+  fill: rgba(91, 225, 161, 0.15);
+  stroke: #5be1a1;
+}
+
+.upper-pigment-node.absorbs-blue,
+.lower-pigment-node.absorbs-blue {
+  fill: rgba(112, 170, 255, 0.16);
+  stroke: #70aaff;
+}
+
+.lower-pigment-node.absorbs-red {
+  fill: rgba(255, 104, 116, 0.16);
+  stroke: #ff727c;
 }
 
 .launch-row {
@@ -519,6 +701,14 @@ h2 {
   .control-grid {
     grid-template-columns: 1fr;
     gap: 18px;
+  }
+
+  .pigment-group {
+    grid-column: auto;
+  }
+
+  .pigment-rows {
+    grid-template-columns: 1fr;
   }
 
   .launch-row {

@@ -6,8 +6,8 @@ const colors = {
 };
 
 const targets = {
-  upper: { color: "blue", absorbed: "red", name: "blue" },
-  lower: { color: "red", absorbed: "green", name: "red" },
+  upper: { color: "blue", name: "blue" },
+  lower: { color: "red", name: "red" },
 };
 
 const railCost = 18;
@@ -20,12 +20,15 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 
 let selectedAperture = "white";
 let selectedRoute = "upper";
+let selectedFocus = 50;
 let litTargets = new Set();
 let activeBeam = null;
 let previousFrameTime = 0;
+let pigments = { upper: "red", lower: "green" };
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
+const pigmentControls = document.querySelector("#pigment-controls");
 const launchButton = document.querySelector("#launch-button");
 const resetButton = document.querySelector("#reset-button");
 const statusMessage = document.querySelector("#status-message");
@@ -35,6 +38,10 @@ const targetCount = document.querySelector("#target-count");
 const board = document.querySelector(".board");
 const effectsCanvas = document.querySelector("#board-effects");
 const effectsContext = effectsCanvas.getContext("2d");
+const focusSlider = document.querySelector("#iris-focus");
+const focusValue = document.querySelector("#focus-value");
+const irisOpening = document.querySelector("#iris-opening");
+const irisCore = document.querySelector("#iris-core");
 const ambientParticles = Array.from({ length: 30 }, () => ({
   x: 18 + Math.random() * (boardWidth - 36),
   y: 16 + Math.random() * (boardHeight - 32),
@@ -76,12 +83,47 @@ function clearBeam() {
 }
 
 function setControlsDisabled(disabled) {
+  focusSlider.disabled = disabled;
   apertureControls.querySelectorAll("button").forEach((button) => {
     button.disabled = disabled;
   });
   routeControls.querySelectorAll("button").forEach((button) => {
     button.disabled = disabled;
   });
+  pigmentControls.querySelectorAll("button").forEach((button) => {
+    button.disabled = disabled;
+  });
+}
+
+function setFocus(value) {
+  selectedFocus = Number(value);
+  focusValue.textContent = `${selectedFocus}%`;
+  irisOpening.setAttribute("r", String(27 - selectedFocus * 0.14));
+  irisCore.setAttribute("fill", colors[selectedAperture].beam);
+}
+
+function setPigmentSelection(route, channel) {
+  document.querySelectorAll(`[data-pigment-route="${route}"]`).forEach((button) => {
+    const selected = button.dataset.absorbed === channel;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function updatePigmentDisplay(route) {
+  const channel = pigments[route];
+  const channelLabel = channel.toUpperCase();
+  document.querySelector(`#${route}-filter-label`).textContent = `−${channelLabel[0]}`;
+  document.querySelector(`#${route}-filter-caption`).textContent = `${channelLabel} FILTER`;
+  document.querySelector(`#${route}-pigment-name`).textContent = `absorbs ${channel}`;
+
+  const node = document.querySelector(`.${route}-pigment-node`);
+  node.classList.remove("absorbs-red", "absorbs-green", "absorbs-blue");
+  node.classList.add(`absorbs-${channel}`);
+}
+
+function getRailLoss(focus) {
+  return railCost - (focus / 100) * 4;
 }
 
 function getRoutePoints(route) {
@@ -93,7 +135,7 @@ function getRoutePoints(route) {
 function updateBrightness(beam) {
   const progress = Math.min(1, beam.elapsed / beam.duration);
   const completedRails = Math.min(railCount, Math.floor(progress * railCount));
-  const brightness = 100 - completedRails * railCost;
+  const brightness = Math.round(100 - completedRails * getRailLoss(beam.focus));
   brightnessValue.textContent = `${brightness}%`;
   meterFill.style.width = `${brightness}%`;
 }
@@ -137,8 +179,9 @@ function launchBeam() {
 
   const aperture = colors[selectedAperture];
   const target = targets[selectedRoute];
-  const remainingChannels = aperture.channels.filter((channel) => channel !== target.absorbed);
-  const remainingBrightness = 100 - railCost * railCount;
+  const absorbed = pigments[selectedRoute];
+  const remainingChannels = aperture.channels.filter((channel) => channel !== absorbed);
+  const remainingBrightness = Math.round(100 - getRailLoss(selectedFocus) * railCount);
   const routeClass = selectedRoute === "upper" ? ".route-upper" : ".route-lower";
   const exactColorMatch = remainingChannels.length === 1 && remainingChannels[0] === target.color;
 
@@ -153,6 +196,7 @@ function launchBeam() {
     remainingChannels,
     remainingBrightness,
     exactColorMatch,
+    focus: selectedFocus,
     points: getRoutePoints(selectedRoute),
     elapsed: 0,
     duration: reducedMotion ? 0.15 : beamDuration,
@@ -166,6 +210,8 @@ function resetLevel() {
   activeBeam = null;
   selectedAperture = "white";
   selectedRoute = "upper";
+  selectedFocus = 50;
+  pigments = { upper: "red", lower: "green" };
   litTargets = new Set();
   launchButton.disabled = false;
   setControlsDisabled(false);
@@ -174,6 +220,12 @@ function resetLevel() {
   clearBeam();
   setSelection(apertureControls, "aperture", selectedAperture);
   setSelection(routeControls, "route", selectedRoute);
+  focusSlider.value = String(selectedFocus);
+  setFocus(selectedFocus);
+  Object.keys(pigments).forEach((route) => {
+    setPigmentSelection(route, pigments[route]);
+    updatePigmentDisplay(route);
+  });
   updateTargets();
   setStatus("White light contains all three colors. Pick a pure color to match a target.");
 }
@@ -258,7 +310,8 @@ function getBeamPosition(beam) {
 function drawBeamSprite(beam) {
   const position = getBeamPosition(beam);
   const fade = 1 - (beam.elapsed / beam.duration) * 0.35;
-  const glow = effectsContext.createRadialGradient(position.x, position.y, 1, position.x, position.y, 23);
+  const radius = 23 - beam.focus * 0.11;
+  const glow = effectsContext.createRadialGradient(position.x, position.y, 1, position.x, position.y, radius);
   glow.addColorStop(0, beam.color);
   glow.addColorStop(0.22, beam.color);
   glow.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -267,7 +320,7 @@ function drawBeamSprite(beam) {
   effectsContext.globalAlpha = fade;
   effectsContext.fillStyle = glow;
   effectsContext.beginPath();
-  effectsContext.arc(position.x, position.y, 23, 0, Math.PI * 2);
+  effectsContext.arc(position.x, position.y, radius, 0, Math.PI * 2);
   effectsContext.fill();
   effectsContext.fillStyle = "#ffffff";
   effectsContext.beginPath();
@@ -304,6 +357,7 @@ apertureControls.addEventListener("click", (event) => {
   }
   selectedAperture = button.dataset.aperture;
   setSelection(apertureControls, "aperture", selectedAperture);
+  setFocus(selectedFocus);
 });
 
 routeControls.addEventListener("click", (event) => {
@@ -315,8 +369,25 @@ routeControls.addEventListener("click", (event) => {
   setSelection(routeControls, "route", selectedRoute);
 });
 
+pigmentControls.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-pigment-route]");
+  if (!button) {
+    return;
+  }
+  const route = button.dataset.pigmentRoute;
+  pigments[route] = button.dataset.absorbed;
+  setPigmentSelection(route, pigments[route]);
+  updatePigmentDisplay(route);
+});
+
+focusSlider.addEventListener("input", () => {
+  setFocus(focusSlider.value);
+});
+
 launchButton.addEventListener("click", launchBeam);
 resetButton.addEventListener("click", resetLevel);
 window.addEventListener("resize", resizeEffectsCanvas);
+setFocus(selectedFocus);
+Object.keys(pigments).forEach(updatePigmentDisplay);
 resizeEffectsCanvas();
 requestAnimationFrame(gameLoop);

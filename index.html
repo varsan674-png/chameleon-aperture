@@ -89,13 +89,13 @@
             <text class="node-label" x="290" y="174">J</text>
             <text class="board-caption" x="290" y="218">JUNCTION</text>
 
-            <circle class="node pigment-node" cx="500" cy="85" r="24"></circle>
-            <text class="node-label" x="500" y="89">−R</text>
-            <text class="board-caption" x="500" y="129">RED FILTER</text>
+            <circle class="node pigment-node upper-pigment-node absorbs-red" cx="500" cy="85" r="24"></circle>
+            <text class="node-label" id="upper-filter-label" x="500" y="89">−R</text>
+            <text class="board-caption" id="upper-filter-caption" x="500" y="129">RED FILTER</text>
 
-            <circle class="node pigment-node" cx="500" cy="255" r="24"></circle>
-            <text class="node-label" x="500" y="259">−G</text>
-            <text class="board-caption" x="500" y="299">GREEN FILTER</text>
+            <circle class="node pigment-node lower-pigment-node absorbs-green" cx="500" cy="255" r="24"></circle>
+            <text class="node-label" id="lower-filter-label" x="500" y="259">−G</text>
+            <text class="board-caption" id="lower-filter-caption" x="500" y="299">GREEN FILTER</text>
 
             <circle class="node target-node target-blue" cx="680" cy="85" r="24"></circle>
             <text class="node-label" x="680" y="89">B</text>
@@ -110,7 +110,33 @@
 
         <div class="control-grid">
           <fieldset class="control-group">
-            <legend><span class="step-number">1</span> Set the aperture</legend>
+            <legend><span class="step-number">1</span> Shape and tint the aperture</legend>
+            <div class="iris-control">
+              <svg class="iris-display" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="iris-housing" cx="50" cy="50" r="47"></circle>
+                <circle class="iris-rim" cx="50" cy="50" r="39"></circle>
+                <g class="iris-blades">
+                  <path d="M50 10L69 30Q59 43 50 50L37 33Z"></path>
+                  <path d="M50 10L69 30Q59 43 50 50L37 33Z" transform="rotate(60 50 50)"></path>
+                  <path d="M50 10L69 30Q59 43 50 50L37 33Z" transform="rotate(120 50 50)"></path>
+                  <path d="M50 10L69 30Q59 43 50 50L37 33Z" transform="rotate(180 50 50)"></path>
+                  <path d="M50 10L69 30Q59 43 50 50L37 33Z" transform="rotate(240 50 50)"></path>
+                  <path d="M50 10L69 30Q59 43 50 50L37 33Z" transform="rotate(300 50 50)"></path>
+                </g>
+                <circle class="iris-opening" id="iris-opening" cx="50" cy="50" r="20"></circle>
+                <circle class="iris-core" id="iris-core" cx="50" cy="50" r="4"></circle>
+              </svg>
+              <div class="focus-control">
+                <label class="focus-label" for="iris-focus">
+                  <span>IRIS FOCUS</span>
+                  <output id="focus-value" for="iris-focus">50%</output>
+                </label>
+                <input id="iris-focus" type="range" min="0" max="100" value="50">
+                <div class="range-ends"><span>Wide</span><span>Focused</span></div>
+                <p class="control-hint">Tighter focus reduces light lost on each rail.</p>
+              </div>
+            </div>
+            <p class="control-subheading">Aperture color</p>
             <div class="button-row" id="aperture-controls">
               <button class="choice-button" type="button" data-aperture="red" aria-pressed="false">
                 <span class="swatch swatch-red"></span>Red
@@ -134,6 +160,28 @@
               <button class="choice-button" type="button" data-route="lower" aria-pressed="false">Lower rail</button>
             </div>
           </fieldset>
+
+          <fieldset class="control-group pigment-group" id="pigment-controls">
+            <legend><span class="step-number">3</span> Shift pigment filters</legend>
+            <div class="pigment-rows">
+              <div class="pigment-row" data-pigment-row="upper">
+                <span class="pigment-name">Upper filter <span id="upper-pigment-name">absorbs red</span></span>
+                <div class="button-row">
+                  <button class="choice-button selected pigment-button" type="button" data-pigment-route="upper" data-absorbed="red" aria-pressed="true" aria-label="Upper filter absorbs red">−R</button>
+                  <button class="choice-button pigment-button" type="button" data-pigment-route="upper" data-absorbed="green" aria-pressed="false" aria-label="Upper filter absorbs green">−G</button>
+                  <button class="choice-button pigment-button" type="button" data-pigment-route="upper" data-absorbed="blue" aria-pressed="false" aria-label="Upper filter absorbs blue">−B</button>
+                </div>
+              </div>
+              <div class="pigment-row" data-pigment-row="lower">
+                <span class="pigment-name">Lower filter <span id="lower-pigment-name">absorbs green</span></span>
+                <div class="button-row">
+                  <button class="choice-button pigment-button" type="button" data-pigment-route="lower" data-absorbed="red" aria-pressed="false" aria-label="Lower filter absorbs red">−R</button>
+                  <button class="choice-button selected pigment-button" type="button" data-pigment-route="lower" data-absorbed="green" aria-pressed="true" aria-label="Lower filter absorbs green">−G</button>
+                  <button class="choice-button pigment-button" type="button" data-pigment-route="lower" data-absorbed="blue" aria-pressed="false" aria-label="Lower filter absorbs blue">−B</button>
+                </div>
+              </div>
+            </div>
+          </fieldset>
         </div>
 
         <div class="launch-row">
@@ -151,7 +199,7 @@
       </section>
 
       <footer class="rules">
-        <p><strong>How it works</strong> The aperture selects the beam color. Pigment filters absorb their labeled color. Targets need an exact color match, and each rail fades the beam by 18%.</p>
+        <p><strong>How it works</strong> The aperture selects the beam color. Pigment filters absorb their selected color. Targets need an exact color match; focus lowers rail fade from 18% to 14% per rail.</p>
         <p class="rule-note">The light persists between launches, but each launch starts at full brightness.</p>
       </footer>
     </main>
