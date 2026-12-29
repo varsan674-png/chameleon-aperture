@@ -14,9 +14,13 @@
         <div>
           <p class="eyebrow">LIGHT ROUTING PUZZLE</p>
           <h1>Chameleon Aperture</h1>
-          <p class="intro">A quiet first lesson: focus one jungle silhouette, then guide a beam through a single pigment node.</p>
+          <p class="intro" id="level-intro">A quiet first lesson: focus one jungle silhouette, then guide a beam through a single pigment node.</p>
         </div>
-        <div class="level-pill">LEVEL 01 <span>·</span> Gentle first light</div>
+        <div class="level-pill">
+          <span id="level-number">LEVEL 01</span>
+          <span aria-hidden="true">·</span>
+          <span id="level-name">Gentle first light</span>
+        </div>
       </header>
 
       <section class="game-panel" aria-labelledby="objective-title">
@@ -119,7 +123,7 @@
             <text class="node-label" x="80" y="174">S</text>
             <text class="board-caption" x="80" y="218">SOURCE</text>
 
-            <circle class="node junction-node" id="junction-node" cx="290" cy="170" r="24" aria-label="Fixed junction for the first lesson"></circle>
+            <circle class="node junction-node" id="junction-node" cx="290" cy="170" r="24" tabindex="-1" role="img" aria-label="Fixed junction for the first lesson"></circle>
             <text class="node-label" id="junction-label" x="290" y="174">J</text>
             <text class="board-caption" id="junction-caption" x="290" y="218">JUNCTION</text>
 
@@ -174,7 +178,7 @@
                 </label>
                 <input id="iris-focus" type="range" min="0" max="100" value="50">
                 <div class="range-ends"><span>Wide</span><span>Focused</span></div>
-                <p class="control-hint">Set focus to 80% to sharpen the moth. Drag the iris: top is focused, bottom is wide.</p>
+                <p class="control-hint" id="focus-hint">Set focus to 80% to sharpen the moth. Drag the iris: top is focused, bottom is wide.</p>
               </div>
             </div>
             <p class="control-subheading">Aperture color</p>
@@ -194,7 +198,7 @@
             </div>
           </fieldset>
 
-          <fieldset class="control-group" hidden>
+          <fieldset class="control-group" id="route-control-group" hidden>
             <legend><span class="step-number">2</span> Choose a rail at the junction</legend>
             <div class="button-row" id="route-controls">
               <button class="choice-button selected" type="button" data-route="upper" aria-pressed="true">Upper rail</button>
@@ -233,10 +237,10 @@
 
           <fieldset class="control-group silhouette-group" id="silhouette-controls">
             <legend>
-              <span class="step-number">4</span> Capture the moth
+              <span class="step-number">4</span> <span id="capture-heading">Capture the moth</span>
               <span class="silhouette-count" id="silhouette-count">0 / 1 captured</span>
             </legend>
-            <p class="control-hint">Focus the moth first, then light the beacon to unlock capture. There is no timer in this lesson.</p>
+            <p class="control-hint" id="silhouette-hint">Focus the moth first, then light the beacon to unlock capture. There is no timer in this lesson.</p>
             <div class="light-countdown" hidden>
               <div class="light-countdown-heading">
                 <span>JUNGLE LIGHT</span>
@@ -275,6 +279,7 @@
 
         <div class="launch-row">
           <button class="launch-button" id="launch-button" type="button">Send blue light <span aria-hidden="true">↗</span></button>
+          <button class="launch-button next-level-button" id="next-level-button" type="button" hidden>Enter Level 2 <span aria-hidden="true">↗</span></button>
           <button class="reset-button" id="reset-button" type="button">Reset level</button>
           <div class="light-meter" aria-label="Beam brightness">
             <div class="meter-heading"><span>BEAM BRIGHTNESS</span><span id="brightness-value">100%</span></div>
@@ -286,8 +291,8 @@
       </section>
 
       <footer class="rules">
-        <p><strong>First lesson</strong> Set the iris to 80% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1.</p>
-        <p class="rule-note">Hidden eyes watch for beams inside their detection zone; alerts are visual only. Take your time—there is no countdown.</p>
+        <p id="level-rules"><strong>First lesson</strong> Set the iris to 80% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1.</p>
+        <p class="rule-note" id="level-note">Hidden eyes watch for beams inside their detection zone; alerts are visual only. Take your time—there is no countdown.</p>
       </footer>
     </main>
   </body>

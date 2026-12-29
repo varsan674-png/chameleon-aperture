@@ -5,21 +5,25 @@ const colors = {
   white: { channels: ["red", "green", "blue"], beam: "#f0f3f5", label: "white" },
 };
 
-const targets = {
+const levelTwoTargets = {
   upper: { color: "blue", name: "blue" },
+  lower: { color: "red", name: "red" },
 };
 
-const silhouetteTargets = {
-  moth: { name: "Moth", focus: 80 },
+const levelTwoSilhouettes = {
+  moth: { name: "Moth", focus: 25 },
+  frog: { name: "Frog", focus: 60 },
+  gecko: { name: "Gecko", focus: 85 },
 };
 const focusTolerance = 6;
+const levelTwoDuration = 45;
 
 const railCost = 18;
 const railCount = 3;
 const minimumBrightness = 35;
 const beamDuration = 1.5;
-const jungleLightDuration = 90;
-const jungleLightEnabled = false;
+let jungleLightDuration = 90;
+let jungleLightEnabled = false;
 const predatorPosition = { x: 410, y: 145 };
 const predatorDetectionRadius = 74;
 const predatorAlertRadius = 36;
@@ -31,6 +35,9 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 let selectedAperture = "white";
 let selectedRoute = "upper";
 let selectedFocus = 50;
+let currentLevel = 1;
+let targets = { upper: levelTwoTargets.upper };
+let silhouetteTargets = { moth: { name: "Moth", focus: 80 } };
 let selectedSilhouette = "moth";
 let junctionPosition = { ...initialJunctionPosition };
 let litTargets = new Set();
@@ -50,12 +57,24 @@ let predatorAlertHoldRemaining = 0;
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
+const routeControlGroup = document.querySelector("#route-control-group");
 const pigmentControls = document.querySelector("#pigment-controls");
 const silhouetteControls = document.querySelector("#silhouette-controls");
 const launchButton = document.querySelector("#launch-button");
 const captureButton = document.querySelector("#capture-button");
+const nextLevelButton = document.querySelector("#next-level-button");
 const resetButton = document.querySelector("#reset-button");
 const statusMessage = document.querySelector("#status-message");
+const levelPill = document.querySelector("#level-number");
+const levelName = document.querySelector("#level-name");
+const levelIntro = document.querySelector("#level-intro");
+const objectiveTitle = document.querySelector("#objective-title");
+const boardDescription = document.querySelector("#board-description");
+const captureHeading = document.querySelector("#capture-heading");
+const silhouetteHint = document.querySelector("#silhouette-hint");
+const focusHint = document.querySelector("#focus-hint");
+const levelRules = document.querySelector("#level-rules");
+const levelNote = document.querySelector("#level-note");
 const brightnessValue = document.querySelector("#brightness-value");
 const meterFill = document.querySelector("#meter-fill");
 const lightCountdown = document.querySelector(".light-countdown");
