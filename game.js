@@ -42,6 +42,7 @@ const targetCount = document.querySelector("#target-count");
 const board = document.querySelector(".board");
 const effectsCanvas = document.querySelector("#board-effects");
 const effectsContext = effectsCanvas.getContext("2d");
+const conflictStatus = document.querySelector("#conflict-status");
 const focusSlider = document.querySelector("#iris-focus");
 const focusValue = document.querySelector("#focus-value");
 const irisOpening = document.querySelector("#iris-opening");
@@ -63,6 +64,7 @@ const networkRails = [
   { id: "rail-upper-target", label: "upper target rail", endpoints: ["upper-filter", "blue-target"] },
   { id: "rail-junction-lower", label: "lower filter rail", endpoints: ["junction", "lower-filter"] },
   { id: "rail-lower-target", label: "lower target rail", endpoints: ["lower-filter", "red-target"] },
+  { id: "rail-pigment-bridge", label: "pigment bridge", endpoints: ["upper-filter", "lower-filter"] },
 ].map((rail) => ({ ...rail, element: document.querySelector(`#${rail.id}`) }));
 const ambientParticles = Array.from({ length: 30 }, () => ({
   x: 18 + Math.random() * (boardWidth - 36),
@@ -223,6 +225,7 @@ function updateRailConnections() {
     ? `junction also contacts ${extraJunctionRails.join(" and ")}`
     : `junction contacts ${junctionRails.length} rails`;
   networkStatus.textContent = `${reachable.size}/${networkNodes.length} nodes linked · ${connectedRails}/${networkRails.length} rails connected · ${junctionConnection}`;
+  updateChargeConflicts();
 }
 
 function setPigmentSelection(route, channel) {
@@ -253,6 +256,55 @@ function updateFilterCaption(route) {
   document.querySelector(`#${route}-filter-caption`).textContent = `${channel} · ${charge}`;
 }
 
+function detectChargeConflicts() {
+  return networkRails.flatMap((rail) => {
+    const chargedPigments = ["upper", "lower"].filter((route) => {
+      if (!nodeCharges[route]) {
+        return false;
+      }
+      const node = document.querySelector(`#${route}-filter-node`);
+      const x = Number(node.getAttribute("cx"));
+      const y = Number(node.getAttribute("cy"));
+      const radius = Number(node.getAttribute("r")) + 4;
+      return pointToSegmentDistance(x, y, rail.element) <= radius;
+    });
+
+    if (chargedPigments.length < 2 || pigments[chargedPigments[0]] !== pigments[chargedPigments[1]]) {
+      return [];
+    }
+    return [{ rail, routes: chargedPigments, color: pigments[chargedPigments[0]] }];
+  });
+}
+
+function updateChargeConflicts() {
+  const conflicts = detectChargeConflicts();
+  const conflictRails = new Set(conflicts.map((conflict) => conflict.rail.id));
+  const conflictRoutes = new Set(conflicts.flatMap((conflict) => conflict.routes));
+
+  networkRails.forEach((rail) => {
+    rail.element.classList.toggle("charge-conflict", conflictRails.has(rail.id));
+  });
+  ["upper", "lower"].forEach((route) => {
+    const node = document.querySelector(`#${route}-filter-node`);
+    const indicator = document.querySelector(`#${route}-charge-indicator`);
+    const button = document.querySelector(`[data-charge-route="${route}"]`);
+    node.classList.toggle("charge-conflicted", conflictRoutes.has(route));
+    indicator.classList.toggle("conflicted", conflictRoutes.has(route));
+    button.classList.toggle("conflicted", conflictRoutes.has(route));
+  });
+
+  if (conflicts.length) {
+    const colorsInConflict = [...new Set(conflicts.map((conflict) => conflict.color))].join(" and ");
+    const penalty = conflicts.length * 18;
+    conflictStatus.textContent = `Charge conflict: matching charged ${colorsInConflict} nodes share a rail. Next beam loses ${penalty}% brightness.`;
+    conflictStatus.classList.add("active");
+  } else {
+    conflictStatus.textContent = "No charge conflicts · pigment nodes are stable.";
+    conflictStatus.classList.remove("active");
+  }
+  return conflicts;
+}
+
 function setNodeCharge(route, charged) {
   nodeCharges[route] = charged;
   const state = charged ? "charged" : "depleted";
@@ -271,6 +323,7 @@ function setNodeCharge(route, charged) {
     `${routeName} pigment node is ${state}; click to ${charged ? "discharge" : "recharge"}`,
   );
   updateFilterCaption(route);
+  updateChargeConflicts();
 }
 
 function getRailLoss(focus) {
@@ -299,7 +352,8 @@ function finishBeam(beam) {
   meterFill.style.width = `${beam.remainingBrightness}%`;
 
   if (beam.remainingBrightness < minimumBrightness) {
-    setStatus(`The beam faded to ${beam.remainingBrightness}% before reaching the ${beam.target.name} target.`, "error");
+    const penaltyMessage = beam.conflictPenalty ? ` A charge conflict cost ${beam.conflictPenalty}% brightness.` : "";
+    setStatus(`The beam faded to ${beam.remainingBrightness}% before reaching the ${beam.target.name} target.${penaltyMessage}`, "error");
     return;
   }
 
@@ -309,7 +363,8 @@ function finishBeam(beam) {
       : beam.remainingChannels.length === 3
         ? "white light"
         : beam.remainingChannels.join(" and ");
-    setStatus(`The ${beam.target.name} target needs pure ${beam.target.name} light; this route leaves ${filteredColor}.`, "error");
+    const penaltyMessage = beam.conflictPenalty ? ` A charge conflict cost ${beam.conflictPenalty}% brightness.` : "";
+    setStatus(`The ${beam.target.name} target needs pure ${beam.target.name} light; this route leaves ${filteredColor}.${penaltyMessage}`, "error");
     return;
   }
 
@@ -320,8 +375,11 @@ function finishBeam(beam) {
 
   litTargets.add(beam.route);
   updateTargets();
+  const penaltyMessage = beam.conflictPenalty ? ` A charge conflict cost ${beam.conflictPenalty}% brightness.` : "";
   if (litTargets.size < 2) {
-    setStatus(`Nice! The ${beam.target.name} target is lit. Switch rails and choose the other target's color.`, "success");
+    setStatus(`Nice! The ${beam.target.name} target is lit. Switch rails and choose the other target's color.${penaltyMessage}`, "success");
+  } else if (penaltyMessage) {
+    setStatus(`Both targets are lit. You solved the level.${penaltyMessage}`, "success");
   }
 }
 
@@ -336,8 +394,10 @@ function launchBeam() {
   const target = targets[selectedRoute];
   const absorbed = pigments[selectedRoute];
   const filterWasCharged = nodeCharges[selectedRoute];
+  const conflicts = detectChargeConflicts();
+  const conflictPenalty = conflicts.length * 18;
   const remainingChannels = aperture.channels.filter((channel) => !filterWasCharged || channel !== absorbed);
-  const remainingBrightness = Math.round(100 - getRailLoss(selectedFocus) * railCount);
+  const remainingBrightness = Math.max(0, Math.round(100 - getRailLoss(selectedFocus) * railCount - conflictPenalty));
   const routeClass = selectedRoute === "upper" ? ".route-upper" : ".route-lower";
   const exactColorMatch = remainingChannels.length === 1 && remainingChannels[0] === target.color;
 
@@ -354,6 +414,7 @@ function launchBeam() {
     exactColorMatch,
     filterWasCharged,
     filterProcessed: false,
+    conflictPenalty,
     focus: selectedFocus,
     points: getRoutePoints(selectedRoute),
     elapsed: 0,
@@ -361,7 +422,8 @@ function launchBeam() {
   };
   launchButton.disabled = true;
   setControlsDisabled(true);
-  setStatus(`The ${aperture.label} beam is traveling along the ${selectedRoute} rail...`);
+  const penaltyMessage = conflictPenalty ? ` Charge conflict penalty: ${conflictPenalty}% brightness.` : "";
+  setStatus(`The ${aperture.label} beam is traveling along the ${selectedRoute} rail.${penaltyMessage}`);
 }
 
 function resetLevel() {
