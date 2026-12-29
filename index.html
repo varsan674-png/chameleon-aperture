@@ -75,6 +75,21 @@
                 <path d="M0 340V325C24 315 38 302 49 286C55 307 70 319 88 324C70 329 60 334 54 340ZM760 340V325C736 315 722 302 711 286C705 307 690 319 672 324C690 329 700 334 706 340Z"></path>
               </g>
             </g>
+            <g class="silhouette-target" id="silhouette-moth" transform="translate(170 95)" aria-hidden="true">
+              <path d="M0 0C-11-16-30-22-28-6C-27 4-15 10-3 7C-12 14-11 22-4 20L0 8C4 20 11 14 3 7C15 10 27 4 28-6C30-22 11-16 0 0Z"></path>
+              <path class="silhouette-detail" d="M0 1V17M-19-9L-8-2M19-9L8-2"></path>
+            </g>
+            <g class="silhouette-target" id="silhouette-frog" transform="translate(375 286)" aria-hidden="true">
+              <path d="M-24 7C-22-4-15-11-6-10L-10-18L-2-19L2-10C11-11 20-4 24 7L18 12L8 8L4 17L0 10L-5 18L-9 8L-19 12Z"></path>
+              <circle cx="-10" cy="-15" r="4"></circle>
+              <circle cx="10" cy="-15" r="4"></circle>
+              <path class="silhouette-detail" d="M-12 1Q0 7 12 1M-19 12L-25 17M19 12L25 17"></path>
+            </g>
+            <g class="silhouette-target" id="silhouette-gecko" transform="translate(620 174)" aria-hidden="true">
+              <path d="M-23 0C-13-11 7-11 18-3L28-10L31-6L23 2C18 11 4 13-8 7L-19 16L-23 12L-13 4Z"></path>
+              <circle cx="14" cy="-5" r="2.5"></circle>
+              <path class="silhouette-detail" d="M-7 6L-13 15L-19 15M3 9L0 19L-5 21M11-7L8-16L3-18M-14-4L-21-11L-26-10"></path>
+            </g>
             <line class="rail" id="rail-source-junction" x1="80" y1="170" x2="290" y2="170"></line>
             <line class="rail route-rail route-upper" id="rail-junction-upper" x1="290" y1="170" x2="500" y2="85"></line>
             <line class="rail route-rail route-upper" id="rail-upper-target" x1="500" y1="85" x2="680" y2="85"></line>
@@ -194,6 +209,29 @@
                   <button class="charge-button" type="button" data-charge-route="lower" aria-pressed="true" aria-label="Lower pigment node is charged; click to discharge">Charged</button>
                 </div>
               </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-group silhouette-group" id="silhouette-controls">
+            <legend>
+              <span class="step-number">4</span> Capture jungle silhouettes
+              <span class="silhouette-count" id="silhouette-count">0 / 3 captured</span>
+            </legend>
+            <p class="control-hint">Select a silhouette, match its focus, then capture it before the light fades.</p>
+            <div class="silhouette-options">
+              <button class="choice-button selected silhouette-button" type="button" data-silhouette="moth" aria-pressed="true">
+                <span>Moth</span><span class="capture-state" data-capture-state="moth">Uncaptured</span>
+              </button>
+              <button class="choice-button silhouette-button" type="button" data-silhouette="frog" aria-pressed="false">
+                <span>Frog</span><span class="capture-state" data-capture-state="frog">Uncaptured</span>
+              </button>
+              <button class="choice-button silhouette-button" type="button" data-silhouette="gecko" aria-pressed="false">
+                <span>Gecko</span><span class="capture-state" data-capture-state="gecko">Uncaptured</span>
+              </button>
+            </div>
+            <div class="capture-action">
+              <p id="silhouette-focus-status" role="status" aria-live="polite">Moth is out of focus. Adjust the iris to find its silhouette.</p>
+              <button class="capture-button" id="capture-button" type="button">Capture silhouette</button>
             </div>
           </fieldset>
         </div>
