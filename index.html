@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10151b">
+    <title>Chameleon Aperture</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">LIGHT ROUTING PUZZLE</p>
+          <h1>Chameleon Aperture</h1>
+          <p class="intro">Filter the beam. Route it through pigment. Catch the right color before it fades.</p>
+        </div>
+        <div class="level-pill">LEVEL 01 <span>·</span> First light</div>
+      </header>
+
+      <section class="game-panel" aria-labelledby="objective-title">
+        <div class="objective-row">
+          <div>
+            <p class="eyebrow">YOUR OBJECTIVE</p>
+            <h2 id="objective-title">Light both color targets</h2>
+          </div>
+          <p class="target-count" id="target-count">0 <span>/ 2 lit</span></p>
+        </div>
+
+        <div class="board-wrap">
+          <svg class="board" viewBox="0 0 760 340" role="img" aria-labelledby="board-title board-description">
+            <title id="board-title">Light-routing puzzle board</title>
+            <desc id="board-description">A source feeds a junction with upper and lower rails. Each route passes through a pigment filter before reaching its target.</desc>
+            <line class="rail" x1="80" y1="170" x2="290" y2="170"></line>
+            <line class="rail route-rail route-upper" x1="290" y1="170" x2="500" y2="85"></line>
+            <line class="rail route-rail route-upper" x1="500" y1="85" x2="680" y2="85"></line>
+            <line class="rail route-rail route-lower" x1="290" y1="170" x2="500" y2="255"></line>
+            <line class="rail route-rail route-lower" x1="500" y1="255" x2="680" y2="255"></line>
+
+            <circle class="node source-node" cx="80" cy="170" r="24"></circle>
+            <text class="node-label" x="80" y="174">S</text>
+            <text class="board-caption" x="80" y="218">SOURCE</text>
+
+            <circle class="node junction-node" cx="290" cy="170" r="24"></circle>
+            <text class="node-label" x="290" y="174">J</text>
+            <text class="board-caption" x="290" y="218">JUNCTION</text>
+
+            <circle class="node pigment-node" cx="500" cy="85" r="24"></circle>
+            <text class="node-label" x="500" y="89">−R</text>
+            <text class="board-caption" x="500" y="129">RED FILTER</text>
+
+            <circle class="node pigment-node" cx="500" cy="255" r="24"></circle>
+            <text class="node-label" x="500" y="259">−G</text>
+            <text class="board-caption" x="500" y="299">GREEN FILTER</text>
+
+            <circle class="node target-node target-blue" cx="680" cy="85" r="24"></circle>
+            <text class="node-label" x="680" y="89">B</text>
+            <text class="board-caption" x="680" y="129">BLUE TARGET</text>
+
+            <circle class="node target-node target-red" cx="680" cy="255" r="24"></circle>
+            <text class="node-label" x="680" y="259">R</text>
+            <text class="board-caption" x="680" y="299">RED TARGET</text>
+          </svg>
+        </div>
+
+        <div class="control-grid">
+          <fieldset class="control-group">
+            <legend><span class="step-number">1</span> Set the aperture</legend>
+            <div class="button-row" id="aperture-controls">
+              <button class="choice-button" type="button" data-aperture="red" aria-pressed="false">
+                <span class="swatch swatch-red"></span>Red
+              </button>
+              <button class="choice-button" type="button" data-aperture="green" aria-pressed="false">
+                <span class="swatch swatch-green"></span>Green
+              </button>
+              <button class="choice-button" type="button" data-aperture="blue" aria-pressed="false">
+                <span class="swatch swatch-blue"></span>Blue
+              </button>
+              <button class="choice-button selected" type="button" data-aperture="white" aria-pressed="true">
+                <span class="swatch swatch-white"></span>White
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend><span class="step-number">2</span> Choose a rail at the junction</legend>
+            <div class="button-row" id="route-controls">
+              <button class="choice-button selected" type="button" data-route="upper" aria-pressed="true">Upper rail</button>
+              <button class="choice-button" type="button" data-route="lower" aria-pressed="false">Lower rail</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="launch-row">
+          <button class="launch-button" id="launch-button" type="button">Launch beam <span aria-hidden="true">↗</span></button>
+          <button class="reset-button" id="reset-button" type="button">Reset level</button>
+          <div class="light-meter" aria-label="Beam brightness">
+            <div class="meter-heading"><span>LIGHT REMAINING</span><span id="brightness-value">100%</span></div>
+            <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+          </div>
+        </div>
+
+        <p class="status-message" id="status-message" role="status" aria-live="polite">
+          White light contains all three colors. Pick a pure color to match a target.
+        </p>
+      </section>
+
+      <footer class="rules">
+        <p><strong>How it works</strong> The aperture selects the beam color. Pigment filters absorb their labeled color. Targets need an exact color match, and each rail fades the beam by 18%.</p>
+        <p class="rule-note">The light persists between launches, but each launch starts at full brightness.</p>
+      </footer>
+    </main>
+  </body>
+</html>
