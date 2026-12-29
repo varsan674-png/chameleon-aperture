@@ -248,6 +248,7 @@ function updatePigmentDisplay(route) {
   node.style.setProperty("--charge-color", colors[channel].beam);
   document.querySelector(`#${route}-charge-indicator`).style.setProperty("--charge-color", colors[channel].beam);
   updateFilterCaption(route);
+  updateChargeConflicts();
 }
 
 function updateFilterCaption(route) {
@@ -339,7 +340,10 @@ function getRoutePoints(route) {
 function updateBrightness(beam) {
   const progress = Math.min(1, beam.elapsed / beam.duration);
   const completedRails = Math.min(railCount, Math.floor(progress * railCount));
-  const brightness = Math.round(100 - completedRails * getRailLoss(beam.focus));
+  const brightness = Math.max(
+    0,
+    Math.round(100 - completedRails * getRailLoss(beam.focus) - beam.conflictPenalty),
+  );
   brightnessValue.textContent = `${brightness}%`;
   meterFill.style.width = `${brightness}%`;
 }

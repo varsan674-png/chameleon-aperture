@@ -211,6 +211,17 @@ h2 {
   letter-spacing: 0.025em;
 }
 
+.conflict-status {
+  margin: -11px 0 16px;
+  color: #91a49f;
+  font-size: 0.72rem;
+}
+
+.conflict-status.active {
+  color: #ff9ec4;
+  font-weight: 700;
+}
+
 .rail {
   fill: none;
   stroke: #394753;
@@ -232,6 +243,11 @@ h2 {
 .rail.extra-node-contact {
   stroke: #88e9bd;
   filter: drop-shadow(0 0 7px rgba(110, 232, 176, 0.65));
+}
+
+.rail.charge-conflict {
+  stroke: #ff78b7;
+  filter: drop-shadow(0 0 8px rgba(255, 102, 174, 0.8));
 }
 
 .node {
@@ -594,6 +610,12 @@ h2 {
   color: #8aefc5;
 }
 
+.charge-button.conflicted {
+  border-color: #ff78b7;
+  background: rgba(207, 66, 133, 0.16);
+  color: #ffadd0;
+}
+
 .charge-button:hover {
   border-color: #8de9c5;
   color: #f1fff9;
@@ -619,6 +641,11 @@ h2 {
 .charge-indicator.charged {
   fill: var(--charge-color, #66e1d1);
   filter: drop-shadow(0 0 6px var(--charge-color, #66e1d1));
+}
+
+.charge-indicator.conflicted {
+  fill: #ff78b7;
+  filter: drop-shadow(0 0 7px rgba(255, 102, 174, 0.9));
 }
 
 .pigment-node.node-charged {
@@ -650,6 +677,11 @@ h2 {
 .lower-pigment-node.absorbs-red {
   fill: rgba(255, 104, 116, 0.16);
   stroke: #ff727c;
+}
+
+.pigment-node.charge-conflicted {
+  stroke: #ff78b7;
+  filter: drop-shadow(0 0 9px rgba(255, 102, 174, 0.85));
 }
 
 .launch-row {
