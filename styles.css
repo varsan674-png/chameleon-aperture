@@ -810,6 +810,18 @@ h2 {
   }
 }
 
+@media (max-width: 480px) {
+  .pigment-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pigment-actions {
+    justify-content: space-between;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
