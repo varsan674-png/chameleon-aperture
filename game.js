@@ -640,7 +640,7 @@ function resetLevel() {
   updateSilhouetteState();
   updateTargets();
   updateLightCountdown();
-  setStatus("Welcome to the jungle. Focus the moth, choose blue light, then send it through the single pigment node.");
+  setStatus("Welcome to the jungle. Follow the guide above; there is no timer in this lesson.");
 }
 
 function resizeEffectsCanvas() {
