@@ -250,7 +250,7 @@ function updateSilhouetteFocus() {
   const target = silhouetteTargets[selectedSilhouette];
   const difference = Math.abs(selectedFocus - target.focus);
   if (capturedSilhouettes.has(selectedSilhouette)) {
-    silhouetteFocusStatus.textContent = `${target.name} captured. Choose another silhouette.`;
+    silhouetteFocusStatus.textContent = `${target.name} captured.`;
   } else if (difference <= focusTolerance && !litTargets.has("upper")) {
     silhouetteFocusStatus.textContent = `${target.name} is in focus. Light the blue beacon to unlock capture.`;
   } else if (difference <= focusTolerance) {
