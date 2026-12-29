@@ -133,8 +133,8 @@ h2 {
   border: 1px solid rgba(129, 153, 168, 0.12);
   border-radius: 14px;
   background:
-    radial-gradient(ellipse at 50% 50%, rgba(47, 66, 76, 0.16), transparent 70%),
-    #111820;
+    radial-gradient(ellipse at 50% 50%, rgba(42, 115, 92, 0.2), transparent 72%),
+    linear-gradient(135deg, #10211e, #111820 58%, #171b27);
 }
 
 .board {
@@ -142,6 +142,57 @@ h2 {
   width: 100%;
   height: auto;
   min-height: 230px;
+}
+
+.jungle-sky {
+  fill: url(#jungle-sky);
+}
+
+.jungle-haze {
+  fill: url(#jungle-haze);
+}
+
+.jungle-canopy {
+  fill: #132d27;
+  opacity: 0.88;
+}
+
+.jungle-midground {
+  fill: #18372f;
+  opacity: 0.43;
+}
+
+.jungle-trunk {
+  fill: #19352f;
+  opacity: 0.58;
+}
+
+.jungle-vine {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.86;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.jungle-vine-left {
+  stroke: url(#left-vine-spectrum);
+  color: #55d9ae;
+}
+
+.jungle-vine-right {
+  stroke: url(#right-vine-spectrum);
+  color: #bd83e9;
+}
+
+.jungle-leaves path {
+  fill: url(#leaf-spectrum);
+  opacity: 0.72;
+}
+
+.jungle-foreground {
+  fill: #17372e;
+  opacity: 0.72;
 }
 
 .board-effects {

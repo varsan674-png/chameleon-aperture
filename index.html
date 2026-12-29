@@ -31,7 +31,50 @@
         <div class="board-wrap">
           <svg class="board" viewBox="0 0 760 340" role="img" aria-labelledby="board-title board-description">
             <title id="board-title">Light-routing puzzle board</title>
-            <desc id="board-description">A source feeds a junction with upper and lower rails. Each route passes through a pigment filter before reaching its target.</desc>
+            <desc id="board-description">A source feeds a junction with upper and lower rails. Each route passes through a pigment filter before reaching its target, set against layered chromatic jungle vines and foliage.</desc>
+            <defs>
+              <linearGradient id="jungle-sky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#102622"></stop>
+                <stop offset="0.52" stop-color="#10201f"></stop>
+                <stop offset="1" stop-color="#17212a"></stop>
+              </linearGradient>
+              <radialGradient id="jungle-haze">
+                <stop offset="0" stop-color="#49a88b" stop-opacity="0.28"></stop>
+                <stop offset="1" stop-color="#49a88b" stop-opacity="0"></stop>
+              </radialGradient>
+              <linearGradient id="left-vine-spectrum" x1="0" y1="0" x2="0.8" y2="1">
+                <stop offset="0" stop-color="#68e6a2"></stop>
+                <stop offset="0.55" stop-color="#48d9ce"></stop>
+                <stop offset="1" stop-color="#65a7f4"></stop>
+              </linearGradient>
+              <linearGradient id="right-vine-spectrum" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0" stop-color="#65a7f4"></stop>
+                <stop offset="0.5" stop-color="#b279f2"></stop>
+                <stop offset="1" stop-color="#ef789c"></stop>
+              </linearGradient>
+              <linearGradient id="leaf-spectrum" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#78e6a5"></stop>
+                <stop offset="0.55" stop-color="#48c9bb"></stop>
+                <stop offset="1" stop-color="#8a9bef"></stop>
+              </linearGradient>
+            </defs>
+            <g class="jungle-scene" aria-hidden="true">
+              <rect class="jungle-sky" width="760" height="340"></rect>
+              <ellipse class="jungle-haze" cx="385" cy="170" rx="320" ry="190"></ellipse>
+              <path class="jungle-canopy" d="M0 0H760V36C708 47 691 19 651 31C615 43 601 26 566 36C526 48 493 20 456 35C416 50 394 21 352 34C311 48 276 22 238 36C198 51 171 24 132 37C86 53 59 23 0 42Z"></path>
+              <path class="jungle-midground" d="M0 276C42 251 66 263 95 248C126 231 151 264 184 250C224 233 246 258 276 249C312 238 338 263 371 251C408 238 435 260 466 246C500 232 530 260 562 248C598 234 626 260 660 245C698 229 725 252 760 234V340H0Z"></path>
+              <path class="jungle-trunk" d="M19 0C31 50 11 84 23 128C33 174 17 217 29 265L17 340H0V0ZM738 0C722 45 746 85 731 130C719 173 744 215 728 260L743 340H760V0Z"></path>
+              <path class="jungle-vine jungle-vine-left" d="M34-8C59 34 17 62 39 102C58 137 19 167 37 205C53 239 21 274 36 308C44 326 38 338 33 350"></path>
+              <path class="jungle-vine jungle-vine-right" d="M727-8C704 33 746 66 722 105C699 142 741 172 721 211C704 245 741 277 724 311C717 328 722 340 728 350"></path>
+              <g class="jungle-leaves">
+                <path d="M35 52C5 37 10 19 34 28C49 34 47 46 35 52ZM39 88C62 64 78 74 60 93C51 102 45 98 39 88ZM31 142C7 128 12 111 32 120C46 126 43 137 31 142ZM39 190C63 170 77 182 58 199C49 207 43 201 39 190ZM31 245C8 230 14 214 33 223C47 230 43 240 31 245ZM35 298C59 278 73 290 55 307C46 315 39 309 35 298Z"></path>
+                <path d="M726 52C755 37 750 19 727 28C711 34 714 46 726 52ZM721 88C698 64 682 74 700 93C709 102 715 98 721 88ZM729 142C753 128 748 111 728 120C714 126 717 137 729 142ZM721 190C697 170 683 182 702 199C711 207 717 201 721 190ZM729 245C752 230 746 214 727 223C713 230 717 240 729 245ZM725 298C701 278 687 290 705 307C714 315 721 309 725 298Z"></path>
+              </g>
+              <g class="jungle-foreground">
+                <path d="M0 340V305C17 296 26 283 42 277C38 297 54 307 73 310C55 319 44 329 38 340ZM760 340V305C743 296 734 283 718 277C722 297 706 307 687 310C705 319 716 329 722 340Z"></path>
+                <path d="M0 340V325C24 315 38 302 49 286C55 307 70 319 88 324C70 329 60 334 54 340ZM760 340V325C736 315 722 302 711 286C705 307 690 319 672 324C690 329 700 334 706 340Z"></path>
+              </g>
+            </g>
             <line class="rail" x1="80" y1="170" x2="290" y2="170"></line>
             <line class="rail route-rail route-upper" x1="290" y1="170" x2="500" y2="85"></line>
             <line class="rail route-rail route-upper" x1="500" y1="85" x2="680" y2="85"></line>
