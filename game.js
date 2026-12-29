@@ -341,6 +341,9 @@ function updateLevelCompletion() {
     captureButton.disabled = true;
     nextLevelButton.hidden = currentLevel !== 1;
     launchButton.hidden = currentLevel === 1;
+    tutorialGuide.textContent = currentLevel === 1
+      ? "Lesson complete · You focused the moth and guided light through one pigment node."
+      : "Level 2 complete · Both beacons are lit and all three silhouettes are captured.";
     updateLightCountdown();
     setStatus(
       currentLevel === 1
