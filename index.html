@@ -89,13 +89,15 @@
             <text class="node-label" id="junction-label" x="290" y="174">J</text>
             <text class="board-caption" id="junction-caption" x="290" y="218">JUNCTION</text>
 
-            <circle class="node pigment-node upper-pigment-node absorbs-red" cx="500" cy="85" r="24"></circle>
+            <circle class="node pigment-node upper-pigment-node absorbs-red node-charged" cx="500" cy="85" r="24"></circle>
+            <circle class="charge-indicator upper-charge-indicator charged" id="upper-charge-indicator" cx="517" cy="68" r="5"></circle>
             <text class="node-label" id="upper-filter-label" x="500" y="89">−R</text>
-            <text class="board-caption" id="upper-filter-caption" x="500" y="129">RED FILTER</text>
+            <text class="board-caption" id="upper-filter-caption" x="500" y="129">RED · CHARGED</text>
 
-            <circle class="node pigment-node lower-pigment-node absorbs-green" cx="500" cy="255" r="24"></circle>
+            <circle class="node pigment-node lower-pigment-node absorbs-green node-charged" cx="500" cy="255" r="24"></circle>
+            <circle class="charge-indicator lower-charge-indicator charged" id="lower-charge-indicator" cx="517" cy="238" r="5"></circle>
             <text class="node-label" id="lower-filter-label" x="500" y="259">−G</text>
-            <text class="board-caption" id="lower-filter-caption" x="500" y="299">GREEN FILTER</text>
+            <text class="board-caption" id="lower-filter-caption" x="500" y="299">GREEN · CHARGED</text>
 
             <circle class="node target-node target-blue" cx="680" cy="85" r="24"></circle>
             <text class="node-label" x="680" y="89">B</text>
@@ -169,18 +171,24 @@
             <div class="pigment-rows">
               <div class="pigment-row" data-pigment-row="upper">
                 <span class="pigment-name">Upper filter <span id="upper-pigment-name">absorbs red</span></span>
-                <div class="button-row">
-                  <button class="choice-button selected pigment-button" type="button" data-pigment-route="upper" data-absorbed="red" aria-pressed="true" aria-label="Upper filter absorbs red">−R</button>
-                  <button class="choice-button pigment-button" type="button" data-pigment-route="upper" data-absorbed="green" aria-pressed="false" aria-label="Upper filter absorbs green">−G</button>
-                  <button class="choice-button pigment-button" type="button" data-pigment-route="upper" data-absorbed="blue" aria-pressed="false" aria-label="Upper filter absorbs blue">−B</button>
+                <div class="pigment-actions">
+                  <div class="button-row">
+                    <button class="choice-button selected pigment-button" type="button" data-pigment-route="upper" data-absorbed="red" aria-pressed="true" aria-label="Upper filter absorbs red">−R</button>
+                    <button class="choice-button pigment-button" type="button" data-pigment-route="upper" data-absorbed="green" aria-pressed="false" aria-label="Upper filter absorbs green">−G</button>
+                    <button class="choice-button pigment-button" type="button" data-pigment-route="upper" data-absorbed="blue" aria-pressed="false" aria-label="Upper filter absorbs blue">−B</button>
+                  </div>
+                  <button class="charge-button" type="button" data-charge-route="upper" aria-pressed="true" aria-label="Upper pigment node is charged; click to discharge">Charged</button>
                 </div>
               </div>
               <div class="pigment-row" data-pigment-row="lower">
                 <span class="pigment-name">Lower filter <span id="lower-pigment-name">absorbs green</span></span>
-                <div class="button-row">
-                  <button class="choice-button pigment-button" type="button" data-pigment-route="lower" data-absorbed="red" aria-pressed="false" aria-label="Lower filter absorbs red">−R</button>
-                  <button class="choice-button selected pigment-button" type="button" data-pigment-route="lower" data-absorbed="green" aria-pressed="true" aria-label="Lower filter absorbs green">−G</button>
-                  <button class="choice-button pigment-button" type="button" data-pigment-route="lower" data-absorbed="blue" aria-pressed="false" aria-label="Lower filter absorbs blue">−B</button>
+                <div class="pigment-actions">
+                  <div class="button-row">
+                    <button class="choice-button pigment-button" type="button" data-pigment-route="lower" data-absorbed="red" aria-pressed="false" aria-label="Lower filter absorbs red">−R</button>
+                    <button class="choice-button selected pigment-button" type="button" data-pigment-route="lower" data-absorbed="green" aria-pressed="true" aria-label="Lower filter absorbs green">−G</button>
+                    <button class="choice-button pigment-button" type="button" data-pigment-route="lower" data-absorbed="blue" aria-pressed="false" aria-label="Lower filter absorbs blue">−B</button>
+                  </div>
+                  <button class="charge-button" type="button" data-charge-route="lower" aria-pressed="true" aria-label="Lower pigment node is charged; click to discharge">Charged</button>
                 </div>
               </div>
             </div>
@@ -197,12 +205,12 @@
         </div>
 
         <p class="status-message" id="status-message" role="status" aria-live="polite">
-          White light contains all three colors. Pick a pure color to match a target.
+          White light contains all three colors. Pick a pure color; charged filters absorb once, then deplete.
         </p>
       </section>
 
       <footer class="rules">
-        <p><strong>How it works</strong> The aperture selects the beam color. Pigment filters absorb their selected color. Targets need an exact color match; focus lowers rail fade from 18% to 14% per rail.</p>
+        <p><strong>How it works</strong> The aperture selects the beam color. A charged pigment node absorbs its selected color once, then discharges; a depleted node passes light unchanged until recharged. Targets need an exact color match; focus lowers rail fade from 18% to 14% per rail.</p>
         <p class="rule-note">The light persists between launches, but each launch starts at full brightness.</p>
       </footer>
     </main>

@@ -27,6 +27,7 @@ let litTargets = new Set();
 let activeBeam = null;
 let previousFrameTime = 0;
 let pigments = { upper: "red", lower: "green" };
+const nodeCharges = { upper: true, lower: true };
 let adjustingFocusWithPointer = false;
 
 const apertureControls = document.querySelector("#aperture-controls");
@@ -147,12 +148,40 @@ function updatePigmentDisplay(route) {
   const channel = pigments[route];
   const channelLabel = channel.toUpperCase();
   document.querySelector(`#${route}-filter-label`).textContent = `−${channelLabel[0]}`;
-  document.querySelector(`#${route}-filter-caption`).textContent = `${channelLabel} FILTER`;
   document.querySelector(`#${route}-pigment-name`).textContent = `absorbs ${channel}`;
 
   const node = document.querySelector(`.${route}-pigment-node`);
   node.classList.remove("absorbs-red", "absorbs-green", "absorbs-blue");
   node.classList.add(`absorbs-${channel}`);
+  node.style.setProperty("--charge-color", colors[channel].beam);
+  document.querySelector(`#${route}-charge-indicator`).style.setProperty("--charge-color", colors[channel].beam);
+  updateFilterCaption(route);
+}
+
+function updateFilterCaption(route) {
+  const channel = pigments[route].toUpperCase();
+  const charge = nodeCharges[route] ? "CHARGED" : "DEPLETED";
+  document.querySelector(`#${route}-filter-caption`).textContent = `${channel} · ${charge}`;
+}
+
+function setNodeCharge(route, charged) {
+  nodeCharges[route] = charged;
+  const state = charged ? "charged" : "depleted";
+  const node = document.querySelector(`.${route}-pigment-node`);
+  const indicator = document.querySelector(`#${route}-charge-indicator`);
+  const button = document.querySelector(`[data-charge-route="${route}"]`);
+  const routeName = route === "upper" ? "Upper" : "Lower";
+
+  node.classList.toggle("node-charged", charged);
+  node.classList.toggle("node-depleted", !charged);
+  indicator.classList.toggle("charged", charged);
+  button.textContent = charged ? "Charged" : "Depleted";
+  button.setAttribute("aria-pressed", String(charged));
+  button.setAttribute(
+    "aria-label",
+    `${routeName} pigment node is ${state}; click to ${charged ? "discharge" : "recharge"}`,
+  );
+  updateFilterCaption(route);
 }
 
 function getRailLoss(focus) {
@@ -213,7 +242,8 @@ function launchBeam() {
   const aperture = colors[selectedAperture];
   const target = targets[selectedRoute];
   const absorbed = pigments[selectedRoute];
-  const remainingChannels = aperture.channels.filter((channel) => channel !== absorbed);
+  const filterWasCharged = nodeCharges[selectedRoute];
+  const remainingChannels = aperture.channels.filter((channel) => !filterWasCharged || channel !== absorbed);
   const remainingBrightness = Math.round(100 - getRailLoss(selectedFocus) * railCount);
   const routeClass = selectedRoute === "upper" ? ".route-upper" : ".route-lower";
   const exactColorMatch = remainingChannels.length === 1 && remainingChannels[0] === target.color;
@@ -229,6 +259,8 @@ function launchBeam() {
     remainingChannels,
     remainingBrightness,
     exactColorMatch,
+    filterWasCharged,
+    filterProcessed: false,
     focus: selectedFocus,
     points: getRoutePoints(selectedRoute),
     elapsed: 0,
@@ -258,6 +290,7 @@ function resetLevel() {
   focusSlider.value = String(selectedFocus);
   setFocus(selectedFocus);
   Object.keys(pigments).forEach((route) => {
+    setNodeCharge(route, true);
     setPigmentSelection(route, pigments[route]);
     updatePigmentDisplay(route);
   });
@@ -375,6 +408,13 @@ function gameLoop(timestamp) {
 
   if (activeBeam) {
     activeBeam.elapsed = Math.min(activeBeam.duration, activeBeam.elapsed + deltaSeconds);
+    const progress = activeBeam.elapsed / activeBeam.duration;
+    if (!activeBeam.filterProcessed && progress >= 2 / railCount) {
+      activeBeam.filterProcessed = true;
+      if (activeBeam.filterWasCharged) {
+        setNodeCharge(activeBeam.route, false);
+      }
+    }
     updateBrightness(activeBeam);
     drawBeamSprite(activeBeam);
     if (activeBeam.elapsed >= activeBeam.duration) {
@@ -405,6 +445,13 @@ routeControls.addEventListener("click", (event) => {
 });
 
 pigmentControls.addEventListener("click", (event) => {
+  const chargeButton = event.target.closest("button[data-charge-route]");
+  if (chargeButton) {
+    const route = chargeButton.dataset.chargeRoute;
+    setNodeCharge(route, !nodeCharges[route]);
+    return;
+  }
+
   const button = event.target.closest("button[data-pigment-route]");
   if (!button) {
     return;
@@ -492,7 +539,10 @@ launchButton.addEventListener("click", launchBeam);
 resetButton.addEventListener("click", resetLevel);
 window.addEventListener("resize", resizeEffectsCanvas);
 setFocus(selectedFocus);
-Object.keys(pigments).forEach(updatePigmentDisplay);
+Object.keys(pigments).forEach((route) => {
+  updatePigmentDisplay(route);
+  setNodeCharge(route, nodeCharges[route]);
+});
 updateJunctionPosition();
 resizeEffectsCanvas();
 requestAnimationFrame(gameLoop);

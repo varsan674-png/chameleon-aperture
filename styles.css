@@ -528,6 +528,12 @@ h2 {
   background: rgba(10, 17, 22, 0.28);
 }
 
+.pigment-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .pigment-name {
   color: #dce4e9;
   font-size: 0.76rem;
@@ -547,6 +553,61 @@ h2 {
   padding-right: 8px;
   padding-left: 8px;
   font-weight: 750;
+}
+
+.charge-button {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #42545e;
+  border-radius: 8px;
+  background: #1c252e;
+  color: #aab8c1;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 750;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.charge-button[aria-pressed="true"] {
+  border-color: #62d9ae;
+  background: rgba(62, 177, 132, 0.14);
+  color: #8aefc5;
+}
+
+.charge-button:hover {
+  border-color: #8de9c5;
+  color: #f1fff9;
+}
+
+.charge-button:focus-visible {
+  outline: 2px solid #b4fff4;
+  outline-offset: 3px;
+}
+
+.charge-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.charge-indicator {
+  fill: #41525a;
+  stroke: #0e1a1c;
+  stroke-width: 2;
+  transition: fill 200ms ease, filter 200ms ease;
+}
+
+.charge-indicator.charged {
+  fill: var(--charge-color, #66e1d1);
+  filter: drop-shadow(0 0 6px var(--charge-color, #66e1d1));
+}
+
+.pigment-node.node-charged {
+  filter: drop-shadow(0 0 7px var(--charge-color, #66e1d1));
+}
+
+.pigment-node.node-depleted {
+  opacity: 0.62;
+  filter: none;
 }
 
 .upper-pigment-node.absorbs-red {
