@@ -195,6 +195,41 @@ h2 {
   opacity: 0.72;
 }
 
+.silhouette-target {
+  fill: #07120f;
+  filter: blur(var(--silhouette-blur, 5px));
+  pointer-events: none;
+  transition: filter 180ms ease, opacity 180ms ease, fill 180ms ease;
+}
+
+.silhouette-target .silhouette-detail {
+  fill: none;
+  stroke: #27634c;
+  stroke-width: 1.2;
+}
+
+.silhouette-target.selected:not(.captured) {
+  fill: #10251d;
+}
+
+.silhouette-target.in-focus:not(.captured) {
+  fill: #132b20;
+  filter: drop-shadow(0 0 7px rgba(121, 229, 162, 0.8));
+}
+
+.silhouette-target.in-focus .silhouette-detail {
+  stroke: #a0f0b5;
+}
+
+.silhouette-target.captured {
+  fill: #b9e7bb;
+  filter: drop-shadow(0 0 10px rgba(135, 238, 174, 0.85));
+}
+
+.silhouette-target.captured .silhouette-detail {
+  stroke: #efffc8;
+}
+
 .board-effects {
   position: absolute;
   z-index: 1;
@@ -546,6 +581,87 @@ h2 {
   grid-column: 1 / -1;
 }
 
+.silhouette-group {
+  grid-column: 1 / -1;
+}
+
+.silhouette-count {
+  margin-left: 8px;
+  color: var(--cyan);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.silhouette-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.silhouette-button {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 54px;
+}
+
+.capture-state {
+  color: #81939d;
+  font-size: 0.65rem;
+}
+
+.silhouette-button.selected .capture-state {
+  color: #85dfd2;
+}
+
+.silhouette-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.capture-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 11px;
+}
+
+#silhouette-focus-status {
+  margin: 0;
+  color: #99a9b0;
+  font-size: 0.76rem;
+}
+
+.capture-button {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #4b7b70;
+  border-radius: 9px;
+  background: rgba(61, 156, 127, 0.17);
+  color: #a6f0da;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.capture-button:hover {
+  border-color: #83e2c4;
+  background: rgba(61, 156, 127, 0.28);
+}
+
+.capture-button:focus-visible {
+  outline: 2px solid #b4fff4;
+  outline-offset: 3px;
+}
+
+.capture-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .pigment-rows {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -837,6 +953,10 @@ h2 {
     grid-column: auto;
   }
 
+  .silhouette-group {
+    grid-column: auto;
+  }
+
   .pigment-rows {
     grid-template-columns: 1fr;
   }
@@ -871,6 +991,11 @@ h2 {
 
   .pigment-actions {
     justify-content: space-between;
+  }
+
+  .capture-action {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

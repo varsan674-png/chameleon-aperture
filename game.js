@@ -439,8 +439,8 @@ function updateBrightness(beam) {
 
 function finishBeam(beam) {
   activeBeam = null;
-  launchButton.disabled = false;
   setControlsDisabled(false);
+  updateLevelCompletion();
   brightnessValue.textContent = `${beam.remainingBrightness}%`;
   meterFill.style.width = `${beam.remainingBrightness}%`;
 
@@ -471,8 +471,10 @@ function finishBeam(beam) {
   const penaltyMessage = beam.conflictPenalty ? ` A charge conflict cost ${beam.conflictPenalty}% brightness.` : "";
   if (litTargets.size < 2) {
     setStatus(`Nice! The ${beam.target.name} target is lit. Switch rails and choose the other target's color.${penaltyMessage}`, "success");
+  } else if (capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
+    setStatus(`Both color targets are lit. Capture the remaining jungle silhouettes to finish the level.${penaltyMessage}`, "success");
   } else if (penaltyMessage) {
-    setStatus(`Both targets are lit. You solved the level.${penaltyMessage}`, "success");
+    setStatus(`Both light targets and all jungle silhouettes captured. Level complete!${penaltyMessage}`, "success");
   }
 }
 
@@ -524,9 +526,11 @@ function resetLevel() {
   selectedAperture = "white";
   selectedRoute = "upper";
   selectedFocus = 50;
+  selectedSilhouette = "moth";
   junctionPosition = { ...initialJunctionPosition };
   pigments = { upper: "red", lower: "green" };
   litTargets = new Set();
+  capturedSilhouettes = new Set();
   launchButton.disabled = false;
   setControlsDisabled(false);
   brightnessValue.textContent = "100%";
@@ -542,8 +546,9 @@ function resetLevel() {
     setPigmentSelection(route, pigments[route]);
     updatePigmentDisplay(route);
   });
+  updateSilhouetteState();
   updateTargets();
-  setStatus("White light contains all three colors. Pick a pure color to match a target.");
+  setStatus("White light contains all three colors. Pick a pure color and focus a jungle silhouette to capture it.");
 }
 
 function resizeEffectsCanvas() {
@@ -710,6 +715,17 @@ pigmentControls.addEventListener("click", (event) => {
   updatePigmentDisplay(route);
 });
 
+silhouetteControls.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-silhouette]");
+  if (!button) {
+    return;
+  }
+  selectedSilhouette = button.dataset.silhouette;
+  updateSilhouetteState();
+});
+
+captureButton.addEventListener("click", captureSilhouette);
+
 focusSlider.addEventListener("input", () => {
   setFocus(focusSlider.value);
 });
@@ -792,5 +808,6 @@ Object.keys(pigments).forEach((route) => {
   setNodeCharge(route, nodeCharges[route]);
 });
 updateJunctionPosition();
+updateSilhouetteState();
 resizeEffectsCanvas();
 requestAnimationFrame(gameLoop);
