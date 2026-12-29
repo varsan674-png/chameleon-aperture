@@ -10,7 +10,7 @@ const targets = {
 };
 
 const silhouetteTargets = {
-  moth: { name: "Moth", focus: 25 },
+  moth: { name: "Moth", focus: 80 },
 };
 const focusTolerance = 6;
 
@@ -211,7 +211,7 @@ function updateLevelCompletion() {
   captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette) || !focusReady || !allTargetsLit;
 
   if (!focusReady) {
-    tutorialGuide.textContent = "Step 1 · Focus the iris to 25% until the moth comes into focus.";
+    tutorialGuide.textContent = "Step 1 · Focus the iris to 80% until the moth comes into focus.";
   } else if (!apertureReady) {
     tutorialGuide.textContent = "Step 2 · Choose blue light. The single charged filter lets blue pass through.";
   } else if (!allTargetsLit) {
