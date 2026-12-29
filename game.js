@@ -46,6 +46,7 @@ let jungleLightExpired = false;
 let levelComplete = false;
 let jungleLightLastTimestamp = null;
 let predatorState = "dormant";
+let predatorAlertHoldRemaining = 0;
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
@@ -631,6 +632,8 @@ function resetLevel() {
   capturedSilhouettes = new Set();
   launchButton.disabled = false;
   setControlsDisabled(false);
+  predatorAlertHoldRemaining = 0;
+  updatePredatorState(null);
   brightnessValue.textContent = "100%";
   meterFill.style.width = "100%";
   clearBeam();
@@ -749,7 +752,7 @@ function drawBeamSprite(beam) {
   effectsContext.restore();
 }
 
-function updatePredatorState(beamPosition) {
+function updatePredatorState(beamPosition, deltaSeconds = 0) {
   let nextState = "dormant";
   let lookX = 0;
   let lookY = 0;
@@ -760,12 +763,20 @@ function updatePredatorState(beamPosition) {
     const distance = Math.hypot(deltaX, deltaY);
     if (distance <= predatorAlertRadius) {
       nextState = "alert";
+      predatorAlertHoldRemaining = 0.75;
     } else if (distance <= predatorDetectionRadius) {
-      nextState = "watch";
+      nextState = predatorState === "alert" ? "alert" : "watch";
     }
     if (distance > 0) {
       lookX = (deltaX / distance) * 1.5;
       lookY = (deltaY / distance) * 1.2;
+    }
+  }
+
+  if (nextState === "dormant" && predatorAlertHoldRemaining > 0) {
+    predatorAlertHoldRemaining = Math.max(0, predatorAlertHoldRemaining - deltaSeconds);
+    if (predatorAlertHoldRemaining > 0) {
+      nextState = "alert";
     }
   }
 
@@ -788,7 +799,7 @@ function updatePredatorState(beamPosition) {
   const messages = {
     dormant: "Canopy quiet. Predator eyes are camouflaged.",
     watch: "Predator watching · the beam entered its detection zone.",
-    alert: "Predator alert · the beam is close. Its eyes are tracking the light.",
+    alert: "Predator alert · it tracked the beam. Alert is visual only.",
   };
   predatorStatus.textContent = messages[nextState];
 }
@@ -830,7 +841,7 @@ function gameLoop(timestamp) {
     }
   }
 
-  updatePredatorState(activeBeam ? getBeamPosition(activeBeam) : null);
+  updatePredatorState(activeBeam ? getBeamPosition(activeBeam) : null, deltaSeconds);
   requestAnimationFrame(gameLoop);
 }
 
