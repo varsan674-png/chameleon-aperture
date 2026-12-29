@@ -32,7 +32,66 @@
           <p class="target-count" id="target-count">0 <span>/ 1 lit</span></p>
         </div>
 
+        <div class="game-result" id="game-result" role="status" aria-live="assertive" hidden>
+          <strong id="game-result-title"></strong>
+          <span id="game-result-message"></span>
+        </div>
+
         <p class="tutorial-guide" id="tutorial-guide" role="status" aria-live="polite">Step 1 · Focus the iris to 80% until the moth comes into focus.</p>
+
+        <div class="game-hud" role="group" aria-label="Game status">
+          <div class="light-countdown hud-card" hidden>
+            <div class="light-countdown-heading">
+              <span>JUNGLE LIGHT</span>
+              <span id="light-countdown-value">1:30</span>
+            </div>
+            <div
+              class="light-countdown-track"
+              id="light-countdown-track"
+              role="progressbar"
+              aria-label="Time remaining before the jungle light fades"
+              aria-valuemin="0"
+              aria-valuemax="90"
+              aria-valuenow="90"
+            >
+              <div class="light-countdown-fill" id="light-countdown-fill"></div>
+            </div>
+            <p class="light-countdown-status" id="light-countdown-status">Countdown starts with your first move.</p>
+          </div>
+          <div class="hud-card score-hud">
+            <span class="hud-label">LEVEL SCORE</span>
+            <output class="hud-value" id="score-value" aria-live="polite">0</output>
+            <span class="hud-note">+50 beacon · +100 capture</span>
+          </div>
+          <div class="hud-card captures-hud">
+            <span class="hud-label">SILHOUETTES</span>
+            <span class="silhouette-count" id="silhouette-count">0 / 1 captured</span>
+          </div>
+          <div class="hud-card charge-hud" id="charge-hud" hidden>
+            <span class="hud-label">PIGMENT CHARGE</span>
+            <p class="conflict-status" id="conflict-status" role="status" aria-live="polite" hidden>Checking pigment charge conflicts…</p>
+          </div>
+          <div class="hud-card predator-hud" id="predator-hud">
+            <div class="predator-hud-heading">
+              <span class="hud-label">PREDATOR</span>
+              <span class="predator-level-label" id="predator-level-label">QUIET</span>
+            </div>
+            <div
+              class="predator-level-meter"
+              id="predator-level-meter"
+              role="meter"
+              aria-label="Predator alert level"
+              aria-valuemin="0"
+              aria-valuemax="2"
+              aria-valuenow="0"
+              aria-valuetext="Quiet"
+              data-level="dormant"
+            >
+              <span></span><span></span><span></span>
+            </div>
+            <p class="predator-status" id="predator-status" role="status" aria-live="polite">Canopy quiet. Predator eyes are camouflaged.</p>
+          </div>
+        </div>
 
         <div class="board-wrap">
           <svg class="board" viewBox="0 0 760 340" role="img" aria-labelledby="board-title board-description">
@@ -147,9 +206,7 @@
           </svg>
           <canvas class="board-effects" id="board-effects" aria-hidden="true"></canvas>
         </div>
-        <p class="predator-status" id="predator-status" role="status" aria-live="polite">Canopy quiet. Predator eyes are camouflaged.</p>
         <p class="network-status" id="network-status" role="status" aria-live="polite" hidden>Checking rail connections…</p>
-        <p class="conflict-status" id="conflict-status" role="status" aria-live="polite" hidden>Checking pigment charge conflicts…</p>
 
         <div class="control-grid">
           <fieldset class="control-group">
@@ -178,6 +235,11 @@
                 </label>
                 <input id="iris-focus" type="range" min="0" max="100" value="50">
                 <div class="range-ends"><span>Wide</span><span>Focused</span></div>
+                <div class="button-row focus-presets" id="focus-presets" role="group" aria-label="Quick focus presets" hidden>
+                  <button class="choice-button" type="button" data-focus-preset="25" aria-pressed="false">Moth · 25%</button>
+                  <button class="choice-button" type="button" data-focus-preset="60" aria-pressed="false">Frog · 60%</button>
+                  <button class="choice-button" type="button" data-focus-preset="85" aria-pressed="false">Gecko · 85%</button>
+                </div>
                 <p class="control-hint" id="focus-hint">Set focus to 80% to sharpen the moth. Drag the iris: top is focused, bottom is wide.</p>
               </div>
             </div>
@@ -204,7 +266,7 @@
               <button class="choice-button selected" type="button" data-route="upper" aria-pressed="true">Upper rail</button>
               <button class="choice-button" type="button" data-route="lower" aria-pressed="false">Lower rail</button>
             </div>
-            <p class="control-hint junction-hint" id="junction-help">Tab to the junction, then use arrow keys to reposition it. Hold Shift to move farther.</p>
+            <p class="control-hint junction-hint" id="junction-help">Tab to the junction; arrows move it and Shift moves farther. Reroute away from the predator's alert zone before launching.</p>
           </fieldset>
 
           <fieldset class="control-group pigment-group" id="pigment-controls" hidden>
@@ -238,27 +300,8 @@
           <fieldset class="control-group silhouette-group" id="silhouette-controls">
             <legend>
               <span class="step-number">4</span> <span id="capture-heading">Capture the moth</span>
-              <span class="silhouette-count" id="silhouette-count">0 / 1 captured</span>
             </legend>
             <p class="control-hint" id="silhouette-hint">Focus the moth first, then light the beacon to unlock capture. There is no timer in this lesson.</p>
-            <div class="light-countdown" hidden>
-              <div class="light-countdown-heading">
-                <span>JUNGLE LIGHT</span>
-                <span id="light-countdown-value">1:30</span>
-              </div>
-              <div
-                class="light-countdown-track"
-                id="light-countdown-track"
-                role="progressbar"
-                aria-label="Time remaining before the jungle light fades"
-                aria-valuemin="0"
-                aria-valuemax="90"
-                aria-valuenow="90"
-              >
-                <div class="light-countdown-fill" id="light-countdown-fill"></div>
-              </div>
-              <p class="light-countdown-status" id="light-countdown-status">Countdown starts with your first move.</p>
-            </div>
             <div class="silhouette-options">
               <button class="choice-button selected silhouette-button" type="button" data-silhouette="moth" aria-pressed="true">
                 <span>Moth</span><span class="capture-state" data-capture-state="moth">Uncaptured</span>

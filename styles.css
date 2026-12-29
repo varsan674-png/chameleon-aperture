@@ -141,6 +141,181 @@ h2 {
   line-height: 1.5;
 }
 
+.game-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.game-result strong {
+  flex: 0 0 auto;
+  letter-spacing: 0.08em;
+}
+
+.game-result.victory {
+  border-color: rgba(102, 225, 209, 0.45);
+  background: rgba(37, 105, 87, 0.28);
+  color: #b9f5df;
+}
+
+.game-result.defeat {
+  border-color: rgba(255, 120, 139, 0.5);
+  background: rgba(95, 37, 49, 0.3);
+  color: #ffc0b7;
+}
+
+.game-hud {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 9px;
+  margin: 12px 0 18px;
+}
+
+.hud-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(129, 153, 168, 0.15);
+  border-radius: 10px;
+  background: rgba(10, 17, 22, 0.34);
+}
+
+.score-hud,
+.captures-hud,
+.charge-hud {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hud-label {
+  color: #9eafb8;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+}
+
+.hud-value {
+  color: var(--cyan);
+  font-size: 1.15rem;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.hud-note {
+  color: #75858e;
+  font-size: 0.61rem;
+}
+
+.captures-hud .silhouette-count {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.game-hud .light-countdown {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.charge-hud.warning {
+  border-color: rgba(255, 120, 183, 0.48);
+  background: rgba(74, 33, 55, 0.28);
+}
+
+.charge-hud .conflict-status {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.predator-hud {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.predator-hud-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.predator-level-label {
+  color: #87d8a9;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+.predator-level-meter {
+  display: flex;
+  gap: 4px;
+  height: 5px;
+}
+
+.predator-level-meter span {
+  flex: 1;
+  border-radius: 999px;
+  background: #35434a;
+}
+
+.predator-level-meter[data-level="dormant"] span:first-child {
+  background: #62d99f;
+}
+
+.predator-level-meter[data-level="watch"] span:nth-child(-n+2) {
+  background: #f0c36b;
+}
+
+.predator-level-meter[data-level="alert"] span {
+  background: #ff788b;
+}
+
+.predator-hud.watch {
+  border-color: rgba(240, 195, 107, 0.48);
+  background: rgba(67, 55, 32, 0.24);
+}
+
+.predator-hud.watch .predator-level-label {
+  color: #f0c36b;
+}
+
+.predator-hud.alert {
+  border-color: rgba(255, 120, 139, 0.58);
+  background: rgba(77, 31, 40, 0.3);
+}
+
+.predator-hud.alert .predator-level-label {
+  color: #ff9b92;
+}
+
+.game-hud .predator-status {
+  min-height: 0;
+  margin: 0;
+  color: #899f94;
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+.game-hud .predator-status.watch {
+  color: #e5c783;
+}
+
+.game-hud .predator-status.alert {
+  color: #ff9b92;
+}
+
 .lesson-hidden {
   display: none !important;
 }
@@ -622,6 +797,16 @@ h2 {
 .range-ends {
   color: #75858e;
   font-size: 0.63rem;
+}
+
+.focus-presets {
+  margin-top: 8px;
+}
+
+.focus-presets .choice-button {
+  flex: 1;
+  padding: 6px 7px;
+  font-size: 0.67rem;
 }
 
 .control-hint {

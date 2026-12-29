@@ -17,6 +17,8 @@ const levelTwoSilhouettes = {
 };
 const focusTolerance = 6;
 const levelTwoDuration = 45;
+const beaconScore = 50;
+const silhouetteScore = 100;
 
 const railCost = 18;
 const railCount = 3;
@@ -50,7 +52,7 @@ let adjustingFocusWithPointer = false;
 let jungleLightRemaining = jungleLightDuration;
 let jungleLightStarted = false;
 let jungleLightExpired = false;
-let levelComplete = false;
+let gameOutcome = "playing";
 let jungleLightLastTimestamp = null;
 let predatorState = "dormant";
 let predatorAlertHoldRemaining = 0;
@@ -70,6 +72,9 @@ const levelPill = document.querySelector("#level-number");
 const levelName = document.querySelector("#level-name");
 const levelIntro = document.querySelector("#level-intro");
 const objectiveTitle = document.querySelector("#objective-title");
+const gameResult = document.querySelector("#game-result");
+const gameResultTitle = document.querySelector("#game-result-title");
+const gameResultMessage = document.querySelector("#game-result-message");
 const boardDescription = document.querySelector("#board-description");
 const captureHeading = document.querySelector("#capture-heading");
 const silhouetteHint = document.querySelector("#silhouette-hint");
@@ -87,6 +92,8 @@ const lightCountdownFill = document.querySelector("#light-countdown-fill");
 const boardWrap = document.querySelector(".board-wrap");
 const targetCount = document.querySelector("#target-count");
 const silhouetteCount = document.querySelector("#silhouette-count");
+const scoreValue = document.querySelector("#score-value");
+const chargeHUD = document.querySelector("#charge-hud");
 const silhouetteFocusStatus = document.querySelector("#silhouette-focus-status");
 const tutorialGuide = document.querySelector("#tutorial-guide");
 const board = document.querySelector(".board");
@@ -94,9 +101,13 @@ const effectsCanvas = document.querySelector("#board-effects");
 const effectsContext = effectsCanvas.getContext("2d");
 const predatorEyes = document.querySelector("#predator-eyes");
 const predatorStatus = document.querySelector("#predator-status");
+const predatorHUD = document.querySelector("#predator-hud");
+const predatorLevelLabel = document.querySelector("#predator-level-label");
+const predatorLevelMeter = document.querySelector("#predator-level-meter");
 const predatorPupils = [...document.querySelectorAll(".predator-pupil")];
 const conflictStatus = document.querySelector("#conflict-status");
 const focusSlider = document.querySelector("#iris-focus");
+const focusPresets = document.querySelector("#focus-presets");
 const focusValue = document.querySelector("#focus-value");
 const irisOpening = document.querySelector("#iris-opening");
 const irisCore = document.querySelector("#iris-core");
@@ -135,6 +146,23 @@ function setSelection(container, attribute, value) {
   });
 }
 
+function updatePredatorHUD(state) {
+  const levels = {
+    dormant: { value: 0, label: "QUIET", description: "Quiet" },
+    watch: { value: 1, label: "WATCH", description: "Watching" },
+    alert: { value: 2, label: "ALERT", description: "Alert" },
+  };
+  const level = levels[state];
+  predatorHUD.classList.remove("watch", "alert");
+  if (state !== "dormant") {
+    predatorHUD.classList.add(state);
+  }
+  predatorLevelLabel.textContent = level.label;
+  predatorLevelMeter.dataset.level = state;
+  predatorLevelMeter.setAttribute("aria-valuenow", String(level.value));
+  predatorLevelMeter.setAttribute("aria-valuetext", level.description);
+}
+
 function setStatus(message, type = "") {
   statusMessage.textContent = message;
   statusMessage.classList.toggle("success", type === "success");
@@ -162,27 +190,29 @@ function loadLevel(level) {
     : "Light both beacons and capture every silhouette";
   boardDescription.textContent = level === 1
     ? "A calm first lesson: follow the single upper rail from the source, through one charged red-absorbing pigment node, to the blue beacon. Focus and capture the moth."
-    : "A two-route jungle network: guide blue through the upper red-absorbing node and red through the lower green-absorbing node. Move the junction with the arrow keys. Three silhouettes need different focus settings.";
+    : "A two-route jungle network: guide blue through the upper red-absorbing node and red through the lower green-absorbing node. Reposition the junction to avoid the predator's alert zone. Three silhouettes need different focus settings.";
   captureHeading.textContent = level === 1 ? "Capture the moth" : "Capture jungle silhouettes";
   silhouetteHint.textContent = level === 1
     ? "Focus the moth first, then light the beacon to unlock capture. There is no timer in this lesson."
     : "Match the iris focus to each silhouette and capture all three before the light fades.";
   focusHint.textContent = level === 1
     ? "Set focus to 80% to sharpen the moth. Drag the iris: top is focused, bottom is wide."
-    : "Focus each silhouette; higher focus reduces rail fade. Drag the iris or use the slider.";
+    : "Use a quick focus preset or slider for each silhouette; higher focus reduces rail fade.";
   tutorialGuide.textContent = level === 1
     ? "Step 1 · Focus the iris to 80% until the moth comes into focus."
-    : "Level 2 · Light the blue and red beacons, capture all three silhouettes, and watch for predator alerts.";
+    : "Level 2 · Reroute around the predator's alert zone, light both beacons, and capture all three silhouettes.";
   levelRulesHeading.textContent = level === 1 ? "First lesson" : "Canopy circuit";
   levelRulesCopy.textContent = level === 1
     ? "Set the iris to 80% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1."
-    : "Route pure blue through the upper red filter and pure red through the lower green filter. Capture the moth, frog, and gecko at their matching focus settings. The junction can be repositioned with the arrow keys.";
+    : "Move the junction to route beams around the predator's alert zone. Send pure blue through the upper red filter and pure red through the lower green filter, then capture all three silhouettes at their matching focus settings. Maximum predator alert ends the run.";
   levelNote.textContent = level === 1
     ? "Hidden eyes watch for beams inside their detection zone; alerts are visual only. Take your time—there is no countdown."
-    : "You have 45 seconds. Each predator alert drains 5 seconds; same-color charged nodes sharing a rail cost beam brightness.";
+    : "You have 45 seconds. A predator ALERT or faded light ends the run; matching charged nodes sharing a rail cost beam brightness.";
 
   routeControlGroup.hidden = level === 1;
   pigmentControls.hidden = level === 1;
+  focusPresets.hidden = level === 1;
+  chargeHUD.hidden = level === 1;
   networkStatus.hidden = level === 1;
   conflictStatus.hidden = level === 1;
   lightCountdown.hidden = level === 1;
@@ -219,10 +249,12 @@ function updateLightCountdown() {
   lightCountdown.classList.toggle("low-light", jungleLightStarted && remainingSeconds <= 20);
   boardWrap.style.setProperty("--light-fade", String(((1 - remainingRatio) * 0.68).toFixed(3)));
 
-  const message = levelComplete
-    ? "Level complete · jungle light secured."
-    : jungleLightExpired
-      ? "The jungle has gone dark."
+  const message = gameOutcome === "won"
+    ? "Victory · jungle light secured."
+    : gameOutcome === "lost"
+      ? jungleLightExpired
+        ? "Defeat · the jungle light faded."
+        : "Defeat · predator alert reached its maximum."
       : jungleLightStarted
         ? "Capture all silhouettes before the light fades."
         : "Countdown starts with your first move.";
@@ -232,7 +264,7 @@ function updateLightCountdown() {
 }
 
 function startLightCountdown() {
-  if (!jungleLightEnabled || jungleLightStarted || jungleLightExpired || levelComplete) {
+  if (!jungleLightEnabled || jungleLightStarted || gameOutcome !== "playing") {
     return;
   }
   jungleLightStarted = true;
@@ -241,21 +273,48 @@ function startLightCountdown() {
 }
 
 function expireJungleLight() {
+  if (gameOutcome !== "playing") {
+    return;
+  }
   jungleLightExpired = true;
   jungleLightRemaining = 0;
+  finishGame("lost", "The jungle light faded before the level was complete.");
+}
+
+function finishGame(outcome, message) {
+  if (gameOutcome !== "playing") {
+    return;
+  }
+  gameOutcome = outcome;
+  jungleLightStarted = false;
+  jungleLightLastTimestamp = null;
   activeBeam = null;
   clearBeam();
   setControlsDisabled(true);
   launchButton.disabled = true;
   captureButton.disabled = true;
+  nextLevelButton.hidden = outcome !== "won" || currentLevel !== 1;
+  launchButton.hidden = outcome === "won" && currentLevel === 1;
+  gameResult.classList.toggle("victory", outcome === "won");
+  gameResult.classList.toggle("defeat", outcome === "lost");
+  gameResultTitle.textContent = outcome === "won" ? "VICTORY" : "DEFEAT";
+  gameResultMessage.textContent = message;
+  gameResult.hidden = false;
   updateLightCountdown();
-  setStatus("The jungle light faded before the level was complete. Reset to try again.", "error");
+  setStatus(message, outcome === "won" ? "success" : "error");
+}
+
+function updateScore() {
+  scoreValue.textContent = String(
+    litTargets.size * beaconScore + capturedSilhouettes.size * silhouetteScore,
+  );
 }
 
 function updateTargets() {
   document.querySelector(".target-blue").classList.toggle("lit", litTargets.has("upper"));
   document.querySelector(".target-red").classList.toggle("lit", litTargets.has("lower"));
   targetCount.innerHTML = `${litTargets.size} <span>/ ${Object.keys(targets).length} lit</span>`;
+  updateScore();
   updateSilhouetteFocus();
   updateLevelCompletion();
   if (litTargets.size === Object.keys(targets).length && capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
@@ -277,6 +336,9 @@ function clearBeam() {
 
 function setControlsDisabled(disabled) {
   focusSlider.disabled = disabled;
+  focusPresets.querySelectorAll("button").forEach((button) => {
+    button.disabled = disabled;
+  });
   junctionNode.setAttribute("aria-disabled", String(disabled));
   apertureControls.querySelectorAll("button").forEach((button) => {
     button.disabled = disabled;
@@ -298,11 +360,19 @@ function setFocus(value) {
   focusValue.textContent = `${selectedFocus}%`;
   irisOpening.setAttribute("r", String(27 - selectedFocus * 0.14));
   irisCore.setAttribute("fill", colors[selectedAperture].beam);
+  focusPresets.querySelectorAll("button[data-focus-preset]").forEach((button) => {
+    const selected = Number(button.dataset.focusPreset) === selectedFocus;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
   updateSilhouetteFocus();
   updateLevelCompletion();
 }
 
 function updateLevelCompletion() {
+  if (gameOutcome !== "playing") {
+    return;
+  }
   const allTargetsLit = litTargets.size === Object.keys(targets).length;
   const allSilhouettesCaptured = capturedSilhouettes.size === Object.keys(silhouetteTargets).length;
   const selectedSilhouetteFocus = silhouetteTargets[selectedSilhouette].focus;
@@ -334,23 +404,13 @@ function updateLevelCompletion() {
   }
 
   if (allTargetsLit && allSilhouettesCaptured) {
-    levelComplete = true;
-    jungleLightStarted = false;
-    setControlsDisabled(true);
-    launchButton.disabled = true;
-    captureButton.disabled = true;
-    nextLevelButton.hidden = currentLevel !== 1;
-    launchButton.hidden = currentLevel === 1;
+    const victoryMessage = currentLevel === 1
+      ? "Lesson complete! You focused the moth and lit the blue beacon."
+      : "Canopy circuit complete! Both beacons are lit and every silhouette is captured.";
     tutorialGuide.textContent = currentLevel === 1
       ? "Lesson complete · You focused the moth and guided light through one pigment node."
       : "Level 2 complete · Both beacons are lit and all three silhouettes are captured.";
-    updateLightCountdown();
-    setStatus(
-      currentLevel === 1
-        ? "Lesson complete! You focused the moth and lit the blue beacon."
-        : "Canopy circuit complete! Both beacons are lit and every silhouette is captured.",
-      "success",
-    );
+    finishGame("won", victoryMessage);
   }
 }
 
@@ -386,6 +446,7 @@ function updateSilhouetteFocus() {
 
 function updateSilhouetteState() {
   silhouetteCount.textContent = `${capturedSilhouettes.size} / ${Object.keys(silhouetteTargets).length} captured`;
+  updateScore();
   silhouetteControls.querySelectorAll("button[data-silhouette]").forEach((button) => {
     const selected = button.dataset.silhouette === selectedSilhouette;
     const captured = capturedSilhouettes.has(button.dataset.silhouette);
@@ -398,7 +459,7 @@ function updateSilhouetteState() {
 }
 
 function captureSilhouette() {
-  if (activeBeam || jungleLightExpired
+  if (gameOutcome !== "playing" || activeBeam || jungleLightExpired
     || (currentLevel === 1 && !litTargets.has("upper"))
     || capturedSilhouettes.has(selectedSilhouette)) {
     return;
@@ -420,7 +481,7 @@ function captureSilhouette() {
 }
 
 function adjustFocusFromPointer(event) {
-  if (jungleLightExpired) {
+  if (gameOutcome !== "playing") {
     return;
   }
   startLightCountdown();
@@ -576,6 +637,8 @@ function detectChargeConflicts() {
 
 function updateChargeConflicts() {
   const conflicts = detectChargeConflicts();
+  const activeRoutes = currentLevel === 1 ? ["upper"] : ["upper", "lower"];
+  const depletedRoutes = activeRoutes.filter((route) => !nodeCharges[route]);
   const conflictRails = new Set(conflicts.map((conflict) => conflict.rail.id));
   const conflictRoutes = new Set(conflicts.flatMap((conflict) => conflict.routes));
 
@@ -594,12 +657,18 @@ function updateChargeConflicts() {
   if (conflicts.length) {
     const colorsInConflict = [...new Set(conflicts.map((conflict) => conflict.color))].join(" and ");
     const penalty = conflicts.length * 18;
-    conflictStatus.textContent = `Charge conflict: matching charged ${colorsInConflict} nodes share a rail. Next beam loses ${penalty}% brightness.`;
-    conflictStatus.classList.add("active");
+    conflictStatus.textContent = `Charge warning: matching charged ${colorsInConflict} nodes share a rail. Next beam loses ${penalty}% brightness.`;
   } else {
-    conflictStatus.textContent = "No charge conflicts · pigment nodes are stable.";
-    conflictStatus.classList.remove("active");
+    if (depletedRoutes.length) {
+      const depletedNames = depletedRoutes.map((route) => `${route} pigment node`);
+      conflictStatus.textContent = `Charge warning: ${depletedNames.join(" and ")}${depletedRoutes.length === 1 ? " is" : " are"} depleted. Recharge before the next beam.`;
+    } else {
+      conflictStatus.textContent = `Charge stable · ${activeRoutes.length} pigment node${activeRoutes.length === 1 ? "" : "s"} charged.`;
+    }
   }
+  const chargeWarning = conflicts.length > 0 || depletedRoutes.length > 0;
+  chargeHUD.classList.toggle("warning", chargeWarning);
+  conflictStatus.classList.toggle("active", chargeWarning);
   return conflicts;
 }
 
@@ -696,7 +765,7 @@ function launchBeam() {
   const tutorialFocusReady = currentLevel === 1
     && Math.abs(selectedFocus - silhouetteTargets.moth.focus) <= focusTolerance;
   const tutorialApertureReady = currentLevel === 1 && selectedAperture === targets.upper.color;
-  if (litTargets.size === Object.keys(targets).length || activeBeam || jungleLightExpired
+  if (gameOutcome !== "playing" || litTargets.size === Object.keys(targets).length || activeBeam || jungleLightExpired
     || (currentLevel === 1 && (!tutorialFocusReady || !tutorialApertureReady))) {
     return;
   }
@@ -742,10 +811,10 @@ function launchBeam() {
 
 function resetLevel() {
   activeBeam = null;
+  gameOutcome = "playing";
   jungleLightRemaining = jungleLightDuration;
   jungleLightStarted = false;
   jungleLightExpired = false;
-  levelComplete = false;
   jungleLightLastTimestamp = null;
   selectedAperture = "white";
   selectedRoute = "upper";
@@ -758,9 +827,15 @@ function resetLevel() {
   launchButton.disabled = false;
   launchButton.hidden = false;
   nextLevelButton.hidden = true;
+  gameResult.hidden = true;
+  gameResult.classList.remove("victory", "defeat");
+  gameResultTitle.textContent = "";
+  gameResultMessage.textContent = "";
   setControlsDisabled(false);
   predatorAlertHoldRemaining = 0;
   updatePredatorState(null);
+  updatePredatorHUD("dormant");
+  predatorStatus.textContent = "Canopy quiet. Predator eyes are camouflaged.";
   brightnessValue.textContent = "100%";
   meterFill.style.width = "100%";
   clearBeam();
@@ -882,8 +957,10 @@ function drawBeamSprite(beam) {
 }
 
 function updatePredatorState(beamPosition, deltaSeconds = 0) {
+  if (gameOutcome !== "playing") {
+    return;
+  }
   let nextState = "dormant";
-  let alertPenaltyApplied = false;
   let lookX = 0;
   let lookY = 0;
 
@@ -915,13 +992,9 @@ function updatePredatorState(beamPosition, deltaSeconds = 0) {
     pupil.setAttribute("cy", String(lookY));
   });
 
-  if (nextState === "alert" && predatorState !== "alert"
-    && currentLevel === 2 && jungleLightStarted && !jungleLightExpired) {
-    jungleLightRemaining = Math.max(0, jungleLightRemaining - 5);
-    alertPenaltyApplied = true;
-    updateLightCountdown();
-  }
-
+  const maximumAlertReached = nextState === "alert"
+    && predatorState !== "alert"
+    && currentLevel === 2;
   if (nextState === predatorState) {
     return;
   }
@@ -932,17 +1005,18 @@ function updatePredatorState(beamPosition, deltaSeconds = 0) {
     predatorStatus.classList.add(nextState);
   }
   predatorState = nextState;
+  updatePredatorHUD(nextState);
 
   const messages = {
     dormant: "Canopy quiet. Predator eyes are camouflaged.",
     watch: "Predator watching · the beam entered its detection zone.",
-    alert: "Predator alert · it tracked the beam. Alert is visual only.",
+    alert: currentLevel === 1
+      ? "Predator alert · it tracked the beam. Alert is visual only."
+      : "Predator alert · maximum level reached.",
   };
-  predatorStatus.textContent = alertPenaltyApplied
-    ? "Predator alert · 5 seconds lost from the jungle light."
-    : messages[nextState];
-  if (alertPenaltyApplied && jungleLightRemaining <= 0) {
-    expireJungleLight();
+  predatorStatus.textContent = messages[nextState];
+  if (maximumAlertReached) {
+    finishGame("lost", "Predator alert reached its maximum. Reset to try again.");
   }
 }
 
@@ -955,7 +1029,7 @@ function gameLoop(timestamp) {
   drawAmbientGlow(timestamp / 1000);
   drawAmbientParticles(timestamp / 1000);
 
-  if (jungleLightEnabled && jungleLightStarted && !jungleLightExpired && !levelComplete) {
+  if (gameOutcome === "playing" && jungleLightEnabled && jungleLightStarted) {
     const timerDelta = jungleLightLastTimestamp === null
       ? 0
       : Math.max(0, (timestamp - jungleLightLastTimestamp) / 1000);
@@ -1046,8 +1120,17 @@ focusSlider.addEventListener("input", () => {
   setFocus(focusSlider.value);
 });
 
+focusPresets.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-focus-preset]");
+  if (!button) {
+    return;
+  }
+  startLightCountdown();
+  setFocus(button.dataset.focusPreset);
+});
+
 irisDisplay.addEventListener("pointerdown", (event) => {
-  if (activeBeam || jungleLightExpired) {
+  if (gameOutcome !== "playing" || activeBeam) {
     return;
   }
   adjustingFocusWithPointer = true;
@@ -1070,7 +1153,7 @@ irisDisplay.addEventListener("pointercancel", () => {
 });
 
 irisDisplay.addEventListener("mousedown", (event) => {
-  if (activeBeam || jungleLightExpired || event.button !== 0) {
+  if (gameOutcome !== "playing" || activeBeam || event.button !== 0) {
     return;
   }
   event.preventDefault();
@@ -1089,7 +1172,7 @@ window.addEventListener("mouseup", () => {
 });
 
 junctionNode.addEventListener("keydown", (event) => {
-  if (currentLevel !== 2 || activeBeam || jungleLightExpired) {
+  if (gameOutcome !== "playing" || currentLevel !== 2 || activeBeam) {
     return;
   }
 
