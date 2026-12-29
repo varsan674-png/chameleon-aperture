@@ -1079,7 +1079,7 @@ window.addEventListener("mouseup", () => {
 });
 
 junctionNode.addEventListener("keydown", (event) => {
-  if (activeBeam || jungleLightExpired) {
+  if (currentLevel !== 2 || activeBeam || jungleLightExpired) {
     return;
   }
 
@@ -1107,6 +1107,7 @@ junctionNode.addEventListener("keydown", (event) => {
 });
 
 launchButton.addEventListener("click", launchBeam);
+nextLevelButton.addEventListener("click", () => loadLevel(2));
 resetButton.addEventListener("click", resetLevel);
 window.addEventListener("resize", resizeEffectsCanvas);
 setFocus(selectedFocus);
