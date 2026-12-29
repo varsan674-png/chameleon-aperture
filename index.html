@@ -77,11 +77,11 @@
             </g>
             <line class="rail" id="rail-source-junction" x1="80" y1="170" x2="290" y2="170"></line>
             <line class="rail route-rail route-upper" id="rail-junction-upper" x1="290" y1="170" x2="500" y2="85"></line>
-            <line class="rail route-rail route-upper" x1="500" y1="85" x2="680" y2="85"></line>
+            <line class="rail route-rail route-upper" id="rail-upper-target" x1="500" y1="85" x2="680" y2="85"></line>
             <line class="rail route-rail route-lower" id="rail-junction-lower" x1="290" y1="170" x2="500" y2="255"></line>
-            <line class="rail route-rail route-lower" x1="500" y1="255" x2="680" y2="255"></line>
+            <line class="rail route-rail route-lower" id="rail-lower-target" x1="500" y1="255" x2="680" y2="255"></line>
 
-            <circle class="node source-node" cx="80" cy="170" r="24"></circle>
+            <circle class="node source-node" id="source-node" cx="80" cy="170" r="24"></circle>
             <text class="node-label" x="80" y="174">S</text>
             <text class="board-caption" x="80" y="218">SOURCE</text>
 
@@ -89,26 +89,27 @@
             <text class="node-label" id="junction-label" x="290" y="174">J</text>
             <text class="board-caption" id="junction-caption" x="290" y="218">JUNCTION</text>
 
-            <circle class="node pigment-node upper-pigment-node absorbs-red node-charged" cx="500" cy="85" r="24"></circle>
+            <circle class="node pigment-node upper-pigment-node absorbs-red node-charged" id="upper-filter-node" cx="500" cy="85" r="24"></circle>
             <circle class="charge-indicator upper-charge-indicator charged" id="upper-charge-indicator" cx="517" cy="68" r="5"></circle>
             <text class="node-label" id="upper-filter-label" x="500" y="89">−R</text>
             <text class="board-caption" id="upper-filter-caption" x="500" y="129">RED · CHARGED</text>
 
-            <circle class="node pigment-node lower-pigment-node absorbs-green node-charged" cx="500" cy="255" r="24"></circle>
+            <circle class="node pigment-node lower-pigment-node absorbs-green node-charged" id="lower-filter-node" cx="500" cy="255" r="24"></circle>
             <circle class="charge-indicator lower-charge-indicator charged" id="lower-charge-indicator" cx="517" cy="238" r="5"></circle>
             <text class="node-label" id="lower-filter-label" x="500" y="259">−G</text>
             <text class="board-caption" id="lower-filter-caption" x="500" y="299">GREEN · CHARGED</text>
 
-            <circle class="node target-node target-blue" cx="680" cy="85" r="24"></circle>
+            <circle class="node target-node target-blue" id="blue-target-node" cx="680" cy="85" r="24"></circle>
             <text class="node-label" x="680" y="89">B</text>
             <text class="board-caption" x="680" y="129">BLUE TARGET</text>
 
-            <circle class="node target-node target-red" cx="680" cy="255" r="24"></circle>
+            <circle class="node target-node target-red" id="red-target-node" cx="680" cy="255" r="24"></circle>
             <text class="node-label" x="680" y="259">R</text>
             <text class="board-caption" x="680" y="299">RED TARGET</text>
           </svg>
           <canvas class="board-effects" id="board-effects" aria-hidden="true"></canvas>
         </div>
+        <p class="network-status" id="network-status" role="status" aria-live="polite">Checking rail connections…</p>
 
         <div class="control-grid">
           <fieldset class="control-group">
