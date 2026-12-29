@@ -436,7 +436,9 @@ function updateJunctionPosition() {
   document.querySelector("#rail-junction-lower").setAttribute("y1", String(junctionPosition.y));
   junctionNode.setAttribute(
     "aria-label",
-    "Fixed junction linking the source to the single pigment node",
+    currentLevel === 2
+      ? `Move junction at ${junctionPosition.x}, ${junctionPosition.y} with arrow keys`
+      : "Fixed junction linking the source to the single pigment node",
   );
   updateRailConnections();
 }
@@ -745,6 +747,7 @@ function resetLevel() {
   litTargets = new Set();
   capturedSilhouettes = new Set();
   launchButton.disabled = false;
+  nextLevelButton.hidden = true;
   setControlsDisabled(false);
   predatorAlertHoldRemaining = 0;
   updatePredatorState(null);
@@ -764,7 +767,9 @@ function resetLevel() {
   updateSilhouetteState();
   updateTargets();
   updateLightCountdown();
-  setStatus("Welcome to the jungle. Follow the guide above; there is no timer in this lesson.");
+  setStatus(currentLevel === 1
+    ? "Welcome to the jungle. Follow the guide above; there is no timer in this lesson."
+    : "The canopy circuit is ready. Route both colors and capture the silhouettes before the light fades.");
 }
 
 function resizeEffectsCanvas() {
@@ -868,6 +873,7 @@ function drawBeamSprite(beam) {
 
 function updatePredatorState(beamPosition, deltaSeconds = 0) {
   let nextState = "dormant";
+  let alertPenaltyApplied = false;
   let lookX = 0;
   let lookY = 0;
 
@@ -899,6 +905,13 @@ function updatePredatorState(beamPosition, deltaSeconds = 0) {
     pupil.setAttribute("cy", String(lookY));
   });
 
+  if (nextState === "alert" && predatorState !== "alert"
+    && currentLevel === 2 && jungleLightStarted && !jungleLightExpired) {
+    jungleLightRemaining = Math.max(0, jungleLightRemaining - 5);
+    alertPenaltyApplied = true;
+    updateLightCountdown();
+  }
+
   if (nextState === predatorState) {
     return;
   }
@@ -915,7 +928,12 @@ function updatePredatorState(beamPosition, deltaSeconds = 0) {
     watch: "Predator watching · the beam entered its detection zone.",
     alert: "Predator alert · it tracked the beam. Alert is visual only.",
   };
-  predatorStatus.textContent = messages[nextState];
+  predatorStatus.textContent = alertPenaltyApplied
+    ? "Predator alert · 5 seconds lost from the jungle light."
+    : messages[nextState];
+  if (alertPenaltyApplied && jungleLightRemaining <= 0) {
+    expireJungleLight();
+  }
 }
 
 function gameLoop(timestamp) {
