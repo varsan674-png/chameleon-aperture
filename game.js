@@ -442,6 +442,25 @@ irisDisplay.addEventListener("pointercancel", () => {
   adjustingFocusWithPointer = false;
 });
 
+irisDisplay.addEventListener("mousedown", (event) => {
+  if (activeBeam || event.button !== 0) {
+    return;
+  }
+  event.preventDefault();
+  adjustingFocusWithPointer = true;
+  adjustFocusFromPointer(event);
+});
+
+window.addEventListener("mousemove", (event) => {
+  if (adjustingFocusWithPointer) {
+    adjustFocusFromPointer(event);
+  }
+});
+
+window.addEventListener("mouseup", () => {
+  adjustingFocusWithPointer = false;
+});
+
 junctionNode.addEventListener("keydown", (event) => {
   if (activeBeam) {
     return;
