@@ -20,6 +20,9 @@ const minimumBrightness = 35;
 const beamDuration = 1.5;
 const jungleLightDuration = 90;
 const jungleLightEnabled = false;
+const predatorPosition = { x: 410, y: 145 };
+const predatorDetectionRadius = 74;
+const predatorAlertRadius = 36;
 const boardWidth = 760;
 const boardHeight = 340;
 const initialJunctionPosition = { x: 290, y: 170 };
@@ -42,6 +45,7 @@ let jungleLightStarted = false;
 let jungleLightExpired = false;
 let levelComplete = false;
 let jungleLightLastTimestamp = null;
+let predatorState = "dormant";
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
@@ -66,6 +70,9 @@ const tutorialGuide = document.querySelector("#tutorial-guide");
 const board = document.querySelector(".board");
 const effectsCanvas = document.querySelector("#board-effects");
 const effectsContext = effectsCanvas.getContext("2d");
+const predatorEyes = document.querySelector("#predator-eyes");
+const predatorStatus = document.querySelector("#predator-status");
+const predatorPupils = [...document.querySelectorAll(".predator-pupil")];
 const conflictStatus = document.querySelector("#conflict-status");
 const focusSlider = document.querySelector("#iris-focus");
 const focusValue = document.querySelector("#focus-value");
@@ -742,6 +749,50 @@ function drawBeamSprite(beam) {
   effectsContext.restore();
 }
 
+function updatePredatorState(beamPosition) {
+  let nextState = "dormant";
+  let lookX = 0;
+  let lookY = 0;
+
+  if (beamPosition) {
+    const deltaX = beamPosition.x - predatorPosition.x;
+    const deltaY = beamPosition.y - predatorPosition.y;
+    const distance = Math.hypot(deltaX, deltaY);
+    if (distance <= predatorAlertRadius) {
+      nextState = "alert";
+    } else if (distance <= predatorDetectionRadius) {
+      nextState = "watch";
+    }
+    if (distance > 0) {
+      lookX = (deltaX / distance) * 1.5;
+      lookY = (deltaY / distance) * 1.2;
+    }
+  }
+
+  predatorPupils.forEach((pupil) => {
+    pupil.setAttribute("cx", String(lookX));
+    pupil.setAttribute("cy", String(lookY));
+  });
+
+  if (nextState === predatorState) {
+    return;
+  }
+  predatorEyes.classList.remove(predatorState);
+  predatorEyes.classList.add(nextState);
+  predatorStatus.classList.remove("watch", "alert");
+  if (nextState !== "dormant") {
+    predatorStatus.classList.add(nextState);
+  }
+  predatorState = nextState;
+
+  const messages = {
+    dormant: "Canopy quiet. Predator eyes are camouflaged.",
+    watch: "Predator watching · the beam entered its detection zone.",
+    alert: "Predator alert · the beam is close. Its eyes are tracking the light.",
+  };
+  predatorStatus.textContent = messages[nextState];
+}
+
 function gameLoop(timestamp) {
   const deltaSeconds = previousFrameTime ? Math.min((timestamp - previousFrameTime) / 1000, 0.05) : 0;
   previousFrameTime = timestamp;
@@ -779,6 +830,7 @@ function gameLoop(timestamp) {
     }
   }
 
+  updatePredatorState(activeBeam ? getBeamPosition(activeBeam) : null);
   requestAnimationFrame(gameLoop);
 }
 
@@ -921,5 +973,6 @@ Object.keys(pigments).forEach((route) => {
 });
 updateJunctionPosition();
 updateSilhouetteState();
+updatePredatorState(null);
 resizeEffectsCanvas();
 requestAnimationFrame(gameLoop);
