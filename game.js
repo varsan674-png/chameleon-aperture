@@ -161,6 +161,7 @@ function updateTargets() {
   document.querySelector(".target-blue").classList.toggle("lit", litTargets.has("upper"));
   document.querySelector(".target-red").classList.toggle("lit", litTargets.has("lower"));
   targetCount.innerHTML = `${litTargets.size} <span>/ ${Object.keys(targets).length} lit</span>`;
+  updateSilhouetteFocus();
   updateLevelCompletion();
   if (litTargets.size === Object.keys(targets).length && capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
     setStatus("Beacon lit. Capture the focused moth to finish the lesson.", "success");
@@ -207,7 +208,7 @@ function updateLevelCompletion() {
   const focusReady = Math.abs(selectedFocus - silhouetteTargets.moth.focus) <= focusTolerance;
   const apertureReady = selectedAperture === targets.upper.color;
   launchButton.disabled = Boolean(activeBeam) || allTargetsLit || !focusReady || !apertureReady;
-  captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette) || !focusReady;
+  captureButton.disabled = Boolean(activeBeam) || capturedSilhouettes.has(selectedSilhouette) || !focusReady || !allTargetsLit;
 
   if (!focusReady) {
     tutorialGuide.textContent = "Step 1 · Focus the iris to 25% until the moth comes into focus.";
@@ -250,6 +251,8 @@ function updateSilhouetteFocus() {
   const difference = Math.abs(selectedFocus - target.focus);
   if (capturedSilhouettes.has(selectedSilhouette)) {
     silhouetteFocusStatus.textContent = `${target.name} captured. Choose another silhouette.`;
+  } else if (difference <= focusTolerance && !litTargets.has("upper")) {
+    silhouetteFocusStatus.textContent = `${target.name} is in focus. Light the blue beacon to unlock capture.`;
   } else if (difference <= focusTolerance) {
     silhouetteFocusStatus.textContent = `${target.name} is in focus. Capture is ready.`;
   } else if (difference <= focusTolerance * 2) {
@@ -274,7 +277,7 @@ function updateSilhouetteState() {
 }
 
 function captureSilhouette() {
-  if (activeBeam || jungleLightExpired || capturedSilhouettes.has(selectedSilhouette)) {
+  if (activeBeam || jungleLightExpired || !litTargets.has("upper") || capturedSilhouettes.has(selectedSilhouette)) {
     return;
   }
   startLightCountdown();
