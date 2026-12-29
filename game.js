@@ -43,6 +43,7 @@ let jungleLightRemaining = jungleLightDuration;
 let jungleLightStarted = false;
 let jungleLightExpired = false;
 let levelComplete = false;
+let jungleLightLastTimestamp = null;
 
 const apertureControls = document.querySelector("#aperture-controls");
 const routeControls = document.querySelector("#route-controls");
@@ -141,6 +142,7 @@ function startLightCountdown() {
     return;
   }
   jungleLightStarted = true;
+  jungleLightLastTimestamp = performance.now();
   updateLightCountdown();
 }
 
@@ -591,6 +593,7 @@ function resetLevel() {
   jungleLightStarted = false;
   jungleLightExpired = false;
   levelComplete = false;
+  jungleLightLastTimestamp = null;
   selectedAperture = "white";
   selectedRoute = "upper";
   selectedFocus = 50;
@@ -729,7 +732,11 @@ function gameLoop(timestamp) {
   drawAmbientParticles(timestamp / 1000);
 
   if (jungleLightStarted && !jungleLightExpired && !levelComplete) {
-    jungleLightRemaining = Math.max(0, jungleLightRemaining - deltaSeconds);
+    const timerDelta = jungleLightLastTimestamp === null
+      ? 0
+      : Math.max(0, (timestamp - jungleLightLastTimestamp) / 1000);
+    jungleLightLastTimestamp = timestamp;
+    jungleLightRemaining = Math.max(0, jungleLightRemaining - timerDelta);
     updateLightCountdown();
     if (jungleLightRemaining <= 0) {
       expireJungleLight();
