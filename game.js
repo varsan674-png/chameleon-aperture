@@ -139,6 +139,68 @@ function setStatus(message, type = "") {
   statusMessage.classList.toggle("error", type === "error");
 }
 
+function loadLevel(level) {
+  currentLevel = level;
+  targets = level === 1
+    ? { upper: levelTwoTargets.upper }
+    : { ...levelTwoTargets };
+  silhouetteTargets = level === 1
+    ? { moth: { name: "Moth", focus: 80 } }
+    : { ...levelTwoSilhouettes };
+  jungleLightEnabled = level === 2;
+  jungleLightDuration = level === 2 ? levelTwoDuration : 90;
+
+  levelPill.textContent = level === 1 ? "LEVEL 01" : "LEVEL 02";
+  levelName.textContent = level === 1 ? "Gentle first light" : "Canopy circuit";
+  levelIntro.textContent = level === 1
+    ? "A quiet first lesson: focus one jungle silhouette, then guide a beam through a single pigment node."
+    : "Route light through the two-filter network, capture three silhouettes, and avoid alerting the predators.";
+  objectiveTitle.textContent = level === 1
+    ? "Focus the moth and light the beacon"
+    : "Light both beacons and capture every silhouette";
+  boardDescription.textContent = level === 1
+    ? "A calm first lesson: follow the single upper rail from the source, through one charged red-absorbing pigment node, to the blue beacon. Focus and capture the moth."
+    : "A two-route jungle network: guide blue through the upper red-absorbing node and red through the lower green-absorbing node. Move the junction with the arrow keys. Three silhouettes need different focus settings.";
+  captureHeading.textContent = level === 1 ? "Capture the moth" : "Capture jungle silhouettes";
+  silhouetteHint.textContent = level === 1
+    ? "Focus the moth first, then light the beacon to unlock capture. There is no timer in this lesson."
+    : "Match the iris focus to each silhouette and capture all three before the light fades.";
+  focusHint.textContent = level === 1
+    ? "Set focus to 80% to sharpen the moth. Drag the iris: top is focused, bottom is wide."
+    : "Focus each silhouette; higher focus reduces rail fade. Drag the iris or use the slider.";
+  tutorialGuide.textContent = level === 1
+    ? "Step 1 · Focus the iris to 80% until the moth comes into focus."
+    : "Level 2 · Light the blue and red beacons, capture all three silhouettes, and watch for predator alerts.";
+  levelRules.innerHTML = level === 1
+    ? "<strong>First lesson</strong> Set the iris to 80% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1."
+    : "<strong>Canopy circuit</strong> Route pure blue through the upper red filter and pure red through the lower green filter. Capture the moth, frog, and gecko at their matching focus settings. The junction can be repositioned with the arrow keys.";
+  levelNote.textContent = level === 1
+    ? "Hidden eyes watch for beams inside their detection zone; alerts are visual only. Take your time—there is no countdown."
+    : "You have 45 seconds. Each predator alert drains 5 seconds; same-color charged nodes sharing a rail cost beam brightness.";
+
+  routeControlGroup.hidden = level === 1;
+  pigmentControls.hidden = level === 1;
+  networkStatus.hidden = level === 1;
+  conflictStatus.hidden = level === 1;
+  lightCountdown.hidden = level === 1;
+  lightCountdownTrack.setAttribute("aria-valuemax", String(jungleLightDuration));
+  document.querySelectorAll(".lesson-hidden").forEach((element) => {
+    element.classList.toggle("lesson-hidden", level === 1);
+  });
+  silhouetteControls.querySelectorAll("button[data-silhouette]").forEach((button) => {
+    button.hidden = !Object.prototype.hasOwnProperty.call(silhouetteTargets, button.dataset.silhouette);
+  });
+  junctionNode.setAttribute("tabindex", level === 2 ? "0" : "-1");
+  junctionNode.setAttribute("role", level === 2 ? "group" : "img");
+  junctionNode.setAttribute(
+    "aria-label",
+    level === 2 ? "Move the junction with the arrow keys" : "Fixed junction for the first lesson",
+  );
+  launchButton.childNodes[0].textContent = level === 1 ? "Send blue light " : "Launch beam ";
+  nextLevelButton.hidden = true;
+  resetLevel();
+}
+
 function updateLightCountdown() {
   const remainingSeconds = Math.max(0, Math.ceil(jungleLightRemaining));
   const remainingRatio = jungleLightRemaining / jungleLightDuration;
@@ -147,6 +209,7 @@ function updateLightCountdown() {
     lightCountdownValue.dataset.seconds = String(remainingSeconds);
     lightCountdownValue.textContent = `${Math.floor(remainingSeconds / 60)}:${String(remainingSeconds % 60).padStart(2, "0")}`;
     lightCountdownTrack.setAttribute("aria-valuenow", String(remainingSeconds));
+    lightCountdownTrack.setAttribute("aria-valuemax", String(jungleLightDuration));
   }
   lightCountdown.classList.toggle("low-light", jungleLightStarted && remainingSeconds <= 20);
   boardWrap.style.setProperty("--light-fade", String(((1 - remainingRatio) * 0.68).toFixed(3)));
