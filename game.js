@@ -224,6 +224,7 @@ function updateLevelCompletion() {
   if (allTargetsLit && allSilhouettesCaptured) {
     levelComplete = true;
     jungleLightStarted = false;
+    setControlsDisabled(true);
     launchButton.disabled = true;
     captureButton.disabled = true;
     updateLightCountdown();
@@ -287,7 +288,7 @@ function captureSilhouette() {
 
   capturedSilhouettes.add(selectedSilhouette);
   updateSilhouetteState();
-  if (litTargets.size < 2 || capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
+  if (litTargets.size < Object.keys(targets).length || capturedSilhouettes.size < Object.keys(silhouetteTargets).length) {
     setStatus(`${target.name} captured at ${selectedFocus}% focus.`, "success");
   }
 }
