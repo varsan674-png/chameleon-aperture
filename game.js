@@ -60,6 +60,7 @@ const routeControls = document.querySelector("#route-controls");
 const routeControlGroup = document.querySelector("#route-control-group");
 const pigmentControls = document.querySelector("#pigment-controls");
 const silhouetteControls = document.querySelector("#silhouette-controls");
+const silhouetteOptions = document.querySelector(".silhouette-options");
 const launchButton = document.querySelector("#launch-button");
 const captureButton = document.querySelector("#capture-button");
 const nextLevelButton = document.querySelector("#next-level-button");
@@ -73,7 +74,8 @@ const boardDescription = document.querySelector("#board-description");
 const captureHeading = document.querySelector("#capture-heading");
 const silhouetteHint = document.querySelector("#silhouette-hint");
 const focusHint = document.querySelector("#focus-hint");
-const levelRules = document.querySelector("#level-rules");
+const levelRulesHeading = document.querySelector("#level-rules-heading");
+const levelRulesCopy = document.querySelector("#level-rules-copy");
 const levelNote = document.querySelector("#level-note");
 const brightnessValue = document.querySelector("#brightness-value");
 const meterFill = document.querySelector("#meter-fill");
@@ -171,9 +173,10 @@ function loadLevel(level) {
   tutorialGuide.textContent = level === 1
     ? "Step 1 · Focus the iris to 80% until the moth comes into focus."
     : "Level 2 · Light the blue and red beacons, capture all three silhouettes, and watch for predator alerts.";
-  levelRules.innerHTML = level === 1
-    ? "<strong>First lesson</strong> Set the iris to 80% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1."
-    : "<strong>Canopy circuit</strong> Route pure blue through the upper red filter and pure red through the lower green filter. Capture the moth, frog, and gecko at their matching focus settings. The junction can be repositioned with the arrow keys.";
+  levelRulesHeading.textContent = level === 1 ? "First lesson" : "Canopy circuit";
+  levelRulesCopy.textContent = level === 1
+    ? "Set the iris to 80% to focus the moth. Choose blue light and send it along the single route; the charged red-absorbing pigment node lets blue pass through to the beacon. Capture the moth to complete Level 1."
+    : "Route pure blue through the upper red filter and pure red through the lower green filter. Capture the moth, frog, and gecko at their matching focus settings. The junction can be repositioned with the arrow keys.";
   levelNote.textContent = level === 1
     ? "Hidden eyes watch for beams inside their detection zone; alerts are visual only. Take your time—there is no countdown."
     : "You have 45 seconds. Each predator alert drains 5 seconds; same-color charged nodes sharing a rail cost beam brightness.";
@@ -183,6 +186,7 @@ function loadLevel(level) {
   networkStatus.hidden = level === 1;
   conflictStatus.hidden = level === 1;
   lightCountdown.hidden = level === 1;
+  silhouetteOptions.classList.toggle("multi-target", level === 2);
   lightCountdownTrack.setAttribute("aria-valuemax", String(jungleLightDuration));
   document.querySelectorAll(".lesson-hidden").forEach((element) => {
     element.classList.toggle("lesson-hidden", level === 1);
@@ -197,6 +201,7 @@ function loadLevel(level) {
     level === 2 ? "Move the junction with the arrow keys" : "Fixed junction for the first lesson",
   );
   launchButton.childNodes[0].textContent = level === 1 ? "Send blue light " : "Launch beam ";
+  launchButton.hidden = false;
   nextLevelButton.hidden = true;
   resetLevel();
 }
