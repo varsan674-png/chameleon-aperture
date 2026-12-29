@@ -306,7 +306,7 @@ function drawAmbientGlow(timeSeconds) {
   const pulse = reducedMotion ? 0.3 : 0.24 + (Math.sin(timeSeconds * 1.2) + 1) * 0.08;
   [
     { x: 80, y: 170, radius: 42 },
-    { x: 290, y: 170, radius: 36 },
+    { x: junctionPosition.x, y: junctionPosition.y, radius: 36 },
   ].forEach((light) => {
     const glow = effectsContext.createRadialGradient(light.x, light.y, 2, light.x, light.y, light.radius);
     glow.addColorStop(0, `rgba(102, 225, 209, ${pulse})`);
